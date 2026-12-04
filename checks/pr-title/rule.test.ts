@@ -35,3 +35,7 @@ test('a title over 72 characters fails', () => {
   assert.ok(title.length > 72);
   assert.deepEqual(checkTitle(title, abc), [`The title is ${title.length} characters; the most is 72.`]);
 });
+
+test('a revert title passes', () => {
+  assert.deepEqual(checkTitle('revert: what is undone (ABC-12)', abc), []);
+});
