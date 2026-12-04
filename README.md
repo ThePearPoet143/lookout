@@ -28,6 +28,18 @@ jobs:
     uses: ThePearPoet143/lookout/.github/workflows/core.yml@dev
 ```
 
+Rule sets and releases:
+
+- `rulesets/rulesets.ts` holds the rule sets for dev and main: changes only through pull requests, one approval, no
+  force-push, no deleting the branch, and every check in `checks/names.ts`, required as `lookout / <check>`. A repo's
+  `ownChecks` in `settings.json`, like lookout's `tests`, are required too, by their own names.
+- `node rulesets/apply.ts` is a dry run: it prints the rules it would apply to each repo in `settings.json` and changes
+  nothing. With `GH_TOKEN` set it also reads each repo's current rule sets. `--apply` creates or updates them; it
+  needs a token with admin rights, so the owner runs it. `--repo <owner/name>` limits either to one repo in
+  `settings.json`; any other name is an error and nothing is applied.
+- `.github/workflows/release.yml` tags a commit `vX.Y.Z` and writes the notes GitHub generates. It is a dry run by
+  default, showing the tag and notes; a real release runs from main only. Run it by hand, or call it from another repo.
+
 The checks themselves need no packages: `node --test` runs their tests on Node 22.18 or newer.
 
 ## The page

@@ -1,0 +1,16 @@
+name: release
+description: 'Tags the commit vX.Y.Z and writes release notes GitHub generates. A dry run shows the tag and notes only.'
+inputs:
+  tag:
+    description: 'The tag, like v1.2.3.'
+    required: true
+  dry-run:
+    description: 'true shows the tag and notes and creates nothing.'
+    required: false
+    default: 'true'
+  token:
+    description: 'A token that can write the repo contents.'
+    required: true
+runs:
+  using: node24
+  main: index.ts

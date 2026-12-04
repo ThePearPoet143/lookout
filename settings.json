@@ -9,7 +9,7 @@
     "issueLink": "https://linear.app/lishiyua/issue/{key}"
   },
   "repos": [
-    { "githubId": 1483758759, "name": "ThePearPoet143/lookout" },
+    { "githubId": 1483758759, "name": "ThePearPoet143/lookout", "ownChecks": ["tests"] },
     { "githubId": 1463041514, "name": "ThePearPoet143/ci-sandbox" }
   ]
 }
