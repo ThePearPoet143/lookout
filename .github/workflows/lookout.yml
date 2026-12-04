@@ -23,5 +23,3 @@ jobs:
 
   lookout:
     uses: ./.github/workflows/core.yml
-    with:
-      issue-prefix: FAB
