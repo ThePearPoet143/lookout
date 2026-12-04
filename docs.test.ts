@@ -42,7 +42,7 @@ test('every check rule names a listed check, a rule set, a test or an issue', ()
   for (const row of ruleRows().filter((r) => r.kind === 'check')) {
     const named = [...row.by.matchAll(/`([a-z-]+)`/g)].map((m) => m[1]);
     for (const name of named) assert.ok((CHECK_NAMES as readonly string[]).includes(name), `${name} is in checks/names.ts`);
-    const enforced = named.length > 0 || /rule set|lookout's tests|issue to add:/.test(row.by) || new RegExp(`\\b${key}-\\d+\\b`).test(row.by);
+    const enforced = named.length > 0 || /rule set|lookout's tests/.test(row.by) || new RegExp(`\\b${key}-\\d+\\b`).test(row.by);
     assert.ok(enforced, `${row.rule} names what enforces it`);
   }
 });
