@@ -68,7 +68,7 @@ test('the report waits for every listed check, runs unless cancelled, and only w
   assert.match(job.text, new RegExp(`^ {4}needs: \\[${CHECK_NAMES.join(', ')}\\]$`, 'm'));
   assert.match(job.text, /^ {4}if: \$\{\{ !cancelled\(\) \}\}$/m);
   assert.match(job.text, /^ {4}permissions:\n {6}contents: read\n {6}pull-requests: write\n {4}\S/m);
-  assert.match(job.text, /^ {8}uses: \.\/\.lookout\/checks\/report$/m);
+  assert.match(job.text, /^ {6}- uses: \.\/\.lookout\/checks\/report$/m);
   assert.match(job.text, /^ {10}needs: \$\{\{ toJSON\(needs\) \}\}$/m);
 });
 
