@@ -2,6 +2,8 @@
 #
 # Each job runs one check from checks/, under the name listed in checks/names.ts.
 # The checks read the org's values from settings.json in lookout, so callers pass none.
+# The text checks read their limits from the calling repo's .github/lookout.json, taken
+# from the pull request's base commit, so a pull request can't loosen its own limits.
 name: core
 
 on: workflow_call
@@ -21,7 +23,17 @@ jobs:
           ref: ${{ job.workflow_sha }}
           path: .lookout
           persist-credentials: false
+      # The calling repo's settings file, from the base branch, not from the pull request.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .repo
+          sparse-checkout: .github/lookout.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: ./.lookout/checks/pr-title
+        with:
+          repo-settings: .repo/.github/lookout.json
 
   pr-body:
     name: pr-body
@@ -33,4 +45,13 @@ jobs:
           ref: ${{ job.workflow_sha }}
           path: .lookout
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .repo
+          sparse-checkout: .github/lookout.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: ./.lookout/checks/pr-body
+        with:
+          repo-settings: .repo/.github/lookout.json
