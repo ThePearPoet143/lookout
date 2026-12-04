@@ -6,7 +6,8 @@ import { createApp } from './app.ts';
 
 const prs: PullRequest[] = [
   {
-    repo: 'ThePearPoet143/ci-sandbox',
+    githubId: 7007,
+    repo: { githubId: 1004, name: 'ThePearPoet143/ci-sandbox' },
     number: 7,
     title: 'feat: a thing (FAB-7)',
     url: 'https://github.com/ThePearPoet143/ci-sandbox/pull/7',

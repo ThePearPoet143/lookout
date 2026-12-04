@@ -1,5 +1,6 @@
 {
-  "repo": "ThePearPoet143/ci-sandbox",
+  "githubId": 5639480968,
+  "repo": { "githubId": 1463041514, "name": "ThePearPoet143/ci-sandbox" },
   "number": 23,
   "title": "test(ts): a good description passes the TypeScript check (HQ-67)",
   "url": "https://github.com/ThePearPoet143/ci-sandbox/pull/23",

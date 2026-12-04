@@ -1,5 +1,6 @@
 {
-  "repo": "ThePearPoet143/ci-sandbox",
+  "githubId": 5607930350,
+  "repo": { "githubId": 1463041514, "name": "ThePearPoet143/ci-sandbox" },
   "number": 19,
   "title": "docs(readme): a test line from an agent in Cursor (HQ-65)",
   "url": "https://github.com/ThePearPoet143/ci-sandbox/pull/19",

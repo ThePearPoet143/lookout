@@ -1,5 +1,6 @@
 {
-  "repo": "ThePearPoet143/ci-sandbox",
+  "githubId": 5650756549,
+  "repo": { "githubId": 1463041514, "name": "ThePearPoet143/ci-sandbox" },
   "number": 26,
   "title": "ci: call lookout's core workflow on pull requests (FAB-2)",
   "url": "https://github.com/ThePearPoet143/ci-sandbox/pull/26",

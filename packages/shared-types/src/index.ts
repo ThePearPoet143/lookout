@@ -7,8 +7,16 @@ export type Check = {
   state: CheckState;
 };
 
+// GitHub's numeric IDs identify a pull request and its repository; names and
+// numbers are labels only.
+export type Repo = {
+  githubId: number;
+  name: string;
+};
+
 export type PullRequest = {
-  repo: string;
+  githubId: number;
+  repo: Repo;
   number: number;
   title: string;
   url: string;

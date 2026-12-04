@@ -8,10 +8,10 @@ test('the saved records list ci-sandbox pull requests, each with its checks', ()
   const prs = readRecords(new URL('../records/', import.meta.url));
   assert.ok(prs.length > 0, 'there are saved pull requests');
   for (const pr of prs) {
-    assert.equal(pr.repo, 'ThePearPoet143/ci-sandbox');
+    assert.equal(pr.repo.name, 'ThePearPoet143/ci-sandbox');
     assert.ok(Number.isInteger(pr.number) && pr.number > 0);
     assert.ok(pr.title.length > 0);
-    assert.equal(pr.url, `https://github.com/${pr.repo}/pull/${pr.number}`);
+    assert.equal(pr.url, `https://github.com/${pr.repo.name}/pull/${pr.number}`);
     assert.ok(pr.checks.length > 0, `#${pr.number} has checks`);
     for (const check of pr.checks) {
       assert.ok(check.name.length > 0);

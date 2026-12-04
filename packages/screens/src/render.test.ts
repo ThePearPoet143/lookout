@@ -4,7 +4,8 @@ import type { PullRequest } from '@lookout/shared-types';
 import { renderPullRequests } from './render.ts';
 
 const pr = (number: number, title: string, checks: PullRequest['checks']): PullRequest => ({
-  repo: 'ThePearPoet143/ci-sandbox',
+  githubId: 1000 + number,
+  repo: { githubId: 1004, name: 'ThePearPoet143/ci-sandbox' },
   number,
   title,
   url: `https://github.com/ThePearPoet143/ci-sandbox/pull/${number}`,
