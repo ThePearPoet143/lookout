@@ -1,0 +1,10 @@
+{
+  "repo": "ThePearPoet143/ci-sandbox",
+  "number": 19,
+  "title": "docs(readme): a test line from an agent in Cursor (HQ-65)",
+  "url": "https://github.com/ThePearPoet143/ci-sandbox/pull/19",
+  "checks": [
+    { "name": "pr-title", "state": "skipped" },
+    { "name": "pr-body", "state": "skipped" }
+  ]
+}
