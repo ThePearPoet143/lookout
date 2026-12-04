@@ -27,10 +27,11 @@ requests with one approval.
 | Never skip, delete or loosen a test without saying so | check | FAB-40 | Deleted test files and added skip or todo marks are in the diff. Loosening a test stays judgment. |
 | Never paste a secret into a file | check | FAB-8 | The secret scan reads the files a pull request adds. Chats and command lines stay judgment. |
 | No tracker token as a repo secret | check | FAB-41 | GitHub's API "Lists all secrets available in a repository without revealing their encrypted values", so secret names can be checked. |
-| Title reads type(scope): what changed (KEY-12), at most 72 characters | check | `pr-title` | The title is text with a fixed shape. A calling repo can set its own limit in `.github/lookout.json`, read at the base commit. |
-| Description has Problem, Change, Scope and Verification, Problem and Change at most 120 words, and a "Not checked:" line | check | `pr-body` | The description is text with a fixed shape. A calling repo can set its own word limit in `.github/lookout.json`, read at the base commit. |
-| The last line names the model and the tool | check | `pr-body` | One line with a fixed shape. |
-| A fix names its Red step | check | FAB-42 | The title's type says it is a fix; the Red line is text. |
+| Title reads type(scope): what changed for the reader, at most 72 characters | check | `pr-title` | The title is text with a fixed shape. A calling repo can set its own limit in `.github/lookout.json`, read at the base commit. GitHub's Revert button title passes as it is. |
+| Description starts "Fixes KEY-12", then an opening of at most 80 words | check | `pr-body` | Two pieces of text with fixed shapes. A calling repo can set its own word limit in `.github/lookout.json`, read at the base commit. |
+| Description has Proof, Tests, Not in this change and Who did the work, with who wrote it and who checked it | check | `pr-body` | Headings and two lines with fixed shapes. |
+| A revert names the pull request it undoes, and is exempt from the shape | check | `pr-body` | The title says it is a revert; "Reverts #N" or "Reverts owner/repo#N" for the pull request's own repo is one line. |
+| A fix's Tests name its failing test's commit and run | check | FAB-42 | The title's type says it is a fix; the Tests section is text. |
 | No other credit line, no "Generated with", no session links | check | FAB-43 | Those lines have known shapes. |
 | Every claim about a library, tool or service quotes its docs, fetched now | judgment | none | Whether a quote backs a claim takes reading both. |
 | Read the docs before forming a theory | judgment | none | It is about how the agent works, not what it leaves behind. |

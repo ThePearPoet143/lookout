@@ -1,5 +1,5 @@
 name: pr-body
-description: 'The pull request description has Problem, Change, Scope and Verification, Problem and Change within pr-body.maxWords words (120 by default), a "Not checked:" line, a last line naming the model and the tool, and, for a revert, a "Reverts #N" line.'
+description: 'The pull request description starts "Fixes KEY-12", has an opening of at most pr-body.maxWords words (80 by default), then Proof, Tests, Not in this change and Who did the work. A revert only names the pull request it undoes: "Reverts #N" or "Reverts owner/repo#N" for its own repo.'
 inputs:
   repo-settings:
     description: 'Path to the calling repo''s settings file, checked out from the base branch. Missing means the default limits.'

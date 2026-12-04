@@ -1,19 +1,27 @@
-## Problem
+Fixes FAB-0
+<!-- The first line names your issue: "Fixes FAB-12". Add "Related: FAB-9" on the next line if another issue is involved. A revert needs none of this, only "Reverts #N". -->
 
-<!-- What was wrong, in plain words. Problem and Change together: at most 120 words. -->
+<!-- The opening, at most 80 words: what was wrong, and what happens now. Code names only where the reader would act on them. -->
 
-## Change
+## Proof
 
-<!-- What this pull request changes. -->
+<!-- Before and after, a table where it helps; links to the sandbox pull requests. -->
 
-## Scope
+## Tests
 
-<!-- What it touches and what it leaves alone. Say here if a test was skipped, deleted or loosened. -->
+- <!-- The failing test, pushed first in its own commit, with its run; and that it failed. -->
+- <!-- After the change: how many tests pass, plus lint and typecheck. Name any test changed or removed, and why. -->
 
-## Verification
+## Not in this change
 
-- Red: <!-- the failing test's commit and its run; a fix always has one -->
-- Green: <!-- the run where every test passes -->
-- Not checked: <!-- what you didn't check, or "nothing" and why -->
+- <!-- What this leaves out, or didn't check. -->
 
-🤖 <model> · <tool>
+## Who did the work
+
+- Written by <model>, in <tool>
+- Checked by <who>
+
+<details><summary>Sources</summary>
+
+<!-- Quotes from the docs, fetched now, and extra run links. -->
+</details>

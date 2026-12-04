@@ -19,7 +19,7 @@ For every agent tool working in lookout. Checks hold the mechanical rules and sa
 ## Tests
 
 - Test first. The failing test is its own commit (`FAB-12: add failing test for …`), pushed before the code. A red
-  check on the branch is fine; the pull request's "Red:" line names that commit and its run.
+  check on the branch is fine; the pull request's Tests section names that commit and its run.
 - Keep tests to the issue's "Done when".
 - Never skip, delete or loosen an existing test without saying so in the pull request.
 
@@ -31,10 +31,18 @@ For every agent tool working in lookout. Checks hold the mechanical rules and sa
 
 ## Pull requests
 
-Fill in [the template](.github/pull_request_template.md). The title reads `type(scope): what changed (FAB-12)`, at
-most 72 characters. Problem and Change together are at most 120 words. Verification always has a "Not checked:" line,
-and a fix names its Red step. The last line names your model and tool, like `🤖 Claude Opus 5.5 · Claude Code`. No
-other credit line, no "Generated with", no session links.
+Fill in [the template](.github/pull_request_template.md). Lead with what changed for the reader.
+
+- The title reads `type(scope): what changed for the reader`, at most 72 characters, with no issue key.
+- The description's first line is `Fixes FAB-12`; a `Related: FAB-9` line may follow. Then an opening paragraph of at
+  most 80 words: what was wrong, and what happens now. Then `## Proof`, `## Tests`, `## Not in this change` and
+  `## Who did the work`, with the lines `- Written by <model>, in <tool>` and `- Checked by <who>`. Doc quotes and
+  extra run links go in a collapsed `<details><summary>Sources</summary>` at the end.
+- Tests name the failing test's commit and its run, and any test changed or removed, with why.
+- A revert is exempt from `Fixes`, the opening and the sections, but must name the pull request it undoes:
+  `Reverts #110`, or `Reverts owner/repo#110` for this repo. GitHub's Revert button pull request (title
+  `Revert "<original title>"`, body `Reverts owner/repo#110`) passes as it is.
+- No other credit line, no "Generated with", no session links.
 
 ## Ground and write
 
