@@ -93,3 +93,23 @@ test("the dry run lists a repo's own checks for that repo only", async () => {
   assert.deepEqual(required(first), Array(2).fill([...requiredChecks(), 'tests'].join(', ')));
   assert.deepEqual(required(second), Array(2).fill(requiredChecks().join(', ')));
 });
+
+test('--repo plans only that repo; a repo not in settings.json is an error and nothing runs', async () => {
+  const repos = [{ githubId: 1004, name: 'some-owner/some-repo' }, { githubId: 1005, name: 'some-owner/other-repo' }];
+  const run = async (repo: string, dryRun: boolean) => {
+    const { api, calls } = fakeApi();
+    const lines: string[] = [];
+    const done = applyRulesets({ repos, repo, rulesetsFor: () => buildRulesets(), api, dryRun, log: (l) => lines.push(l) });
+    return { done, calls, lines };
+  };
+
+  const one = await run('some-owner/other-repo', true);
+  await one.done;
+  assert.ok(one.lines.includes('some-owner/other-repo'));
+  assert.ok(!one.lines.join('\n').includes('some-owner/some-repo'));
+  assert.deepEqual(one.calls, ['GET /repos/some-owner/other-repo/rulesets']);
+
+  const missing = await run('some-owner/missing-repo', false);
+  await assert.rejects(missing.done, /some-owner\/missing-repo/);
+  assert.deepEqual(missing.calls, []);
+});
