@@ -20,3 +20,14 @@ test('the saved records list ci-sandbox pull requests, each with its checks', ()
   }
 });
 
+
+test("each saved record keeps GitHub's numeric IDs for the pull request and its repo", () => {
+  const prs = readRecords(new URL('../records/', import.meta.url));
+  for (const pr of prs) {
+    assert.ok(Number.isInteger(pr.githubId) && pr.githubId > 0, `#${pr.number} has a numeric githubId`);
+    assert.ok(
+      Number.isInteger(pr.repo.githubId) && pr.repo.githubId > 0,
+      `#${pr.number}'s repo has a numeric githubId`,
+    );
+  }
+});
