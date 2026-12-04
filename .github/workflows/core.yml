@@ -1,7 +1,10 @@
 # The core checks, for other repos to call; README.md shows how.
 #
-# Each job runs one check from checks/, under the name listed in checks/names.ts.
-# The checks read the org's values from settings.json in lookout, so callers pass none.
+# Each job runs one check from checks/, under the name listed in checks/names.ts,
+# and gives its first failing line to the report job. The report job waits for
+# every check and keeps one comment on the pull request; the calling job must
+# grant pull-requests: write. The checks read the org's values from settings.json
+# in lookout, so callers pass none.
 # The text checks read their limits from the calling repo's .github/lookout.json, taken
 # from the pull request's base commit, so a pull request can't loosen its own limits.
 name: core
@@ -15,6 +18,8 @@ jobs:
   pr-title:
     name: pr-title
     runs-on: ubuntu-latest
+    outputs:
+      first-line: ${{ steps.check.outputs.first-line }}
     steps:
       # Check out lookout itself, at the commit of this workflow file.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,13 +36,16 @@ jobs:
           sparse-checkout: .github/lookout.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
-      - uses: ./.lookout/checks/pr-title
+      - id: check
+        uses: ./.lookout/checks/pr-title
         with:
           repo-settings: .repo/.github/lookout.json
 
   pr-body:
     name: pr-body
     runs-on: ubuntu-latest
+    outputs:
+      first-line: ${{ steps.check.outputs.first-line }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,13 +60,16 @@ jobs:
           sparse-checkout: .github/lookout.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
-      - uses: ./.lookout/checks/pr-body
+      - id: check
+        uses: ./.lookout/checks/pr-body
         with:
           repo-settings: .repo/.github/lookout.json
 
   secret-scan:
     name: secret-scan
     runs-on: ubuntu-latest
+    outputs:
+      first-line: ${{ steps.check.outputs.first-line }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,6 +84,28 @@ jobs:
           fetch-depth: 0
           path: .scanned
           persist-credentials: false
-      - uses: ./.lookout/checks/secret-scan
+      - id: check
+        uses: ./.lookout/checks/secret-scan
         with:
           path: .scanned
+
+  # Lists every check in checks/names.ts; needs names each check job.
+  report:
+    name: report
+    needs: [pr-title, pr-body, secret-scan]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .lookout
+          persist-credentials: false
+      - uses: ./.lookout/checks/report
+        with:
+          needs: ${{ toJSON(needs) }}
+          token: ${{ github.token }}

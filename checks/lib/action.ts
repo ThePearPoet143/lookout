@@ -1,7 +1,7 @@
 // Small helpers for actions that run on node24 with no packages.
-import { readFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 
-export type PullRequest = { title: string; body: string | null };
+export type PullRequest = { number: number; title: string; body: string | null; head: { sha: string } };
 
 // GitHub passes each input as INPUT_<NAME>, upper-cased, spaces as underscores.
 export function getInput(name: string): string {
@@ -16,10 +16,18 @@ export function readPullRequest(): PullRequest | undefined {
 }
 
 // Reports problems as error annotations and fails the step if there are any.
+// The first problem's first line becomes the step's first-line output, for the report.
 export function report(problems: string[]): void {
   for (const problem of problems) console.log(`::error::${escape(problem)}`);
-  if (problems.length > 0) process.exitCode = 1;
-  else console.log('Passed.');
+  if (problems.length > 0) {
+    process.exitCode = 1;
+    setOutput('first-line', problems[0].split(/\r?\n/)[0]);
+  } else console.log('Passed.');
+}
+
+function setOutput(name: string, value: string): void {
+  const file = process.env.GITHUB_OUTPUT;
+  if (file) appendFileSync(file, `${name}=${value}\n`);
 }
 
 function escape(text: string): string {

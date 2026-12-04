@@ -1,0 +1,12 @@
+name: report
+description: 'Keeps one comment on the pull request listing every check, its result and, for a failure, its first line.'
+inputs:
+  needs:
+    description: 'The needs context as JSON: each check job and its result and outputs.'
+    required: true
+  token:
+    description: 'A token with pull-requests write, to add or update the comment.'
+    required: true
+runs:
+  using: node24
+  main: index.ts
