@@ -15,9 +15,13 @@ test('the required checks are the listed checks, as callers see them', () => {
 });
 
 test("the caller job is the job that calls core.yml, in lookout and in the README", () => {
-  const caller = new RegExp(`^ {2}${CALLER_JOB}:\\n {4}uses: \\S*\\.github/workflows/core\\.yml`, 'm');
-  assert.match(readFileSync(new URL('.github/workflows/lookout.yml', root), 'utf8'), caller);
-  assert.match(readFileSync(new URL('README.md', root), 'utf8'), caller);
+  // The caller job's block: its name line, then every line indented deeper or blank.
+  // Its own `uses:` sits at four spaces, whatever keys come before or after it.
+  const callerJob = (text: string) =>
+    new RegExp(`^ {2}${CALLER_JOB}:\\n((?: {4,}\\S.*\\n?|[ \\t]*\\n)*)`, 'm').exec(text)?.[1] ?? '';
+  for (const file of ['.github/workflows/lookout.yml', 'README.md']) {
+    assert.match(callerJob(readFileSync(new URL(file, root), 'utf8')), /^ {4}uses: \S*\.github\/workflows\/core\.yml/m, file);
+  }
 });
 
 test('dev and main each get pull requests only, one approval, no force-push, no deleting, the checks', () => {
