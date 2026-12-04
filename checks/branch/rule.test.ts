@@ -35,7 +35,7 @@ test("a commit naming another issue than the branch's fails", () => {
 test('a branch name without the issue key fails', () => {
   const problems = checkBranch({ base: 'dev', head: 'someone/a-thing' }, [commit('ABC-12: a thing')], abc);
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /^The branch name "someone\/a-thing" must hold the issue key, like abc-12-what-it-does\.$/);
+  assert.match(problems[0], /^The branch name "someone\/a-thing" must hold the issue key, like abc-N-what-it-does\.$/);
 });
 
 test('the key in the branch name must be a whole key', () => {
@@ -69,5 +69,5 @@ test('only a release pull request, dev into main, may target main', () => {
 test('a changed issue key changes what the check expects', () => {
   const xyz = fakeSettings('XYZ');
   assert.deepEqual(checkBranch({ base: 'dev', head: 'xyz-4-a-thing' }, [commit('XYZ-4: a thing')], xyz), []);
-  assert.match(checkBranch(branch, [commit('ABC-12: a thing')], xyz)[0], /xyz-12/);
+  assert.match(checkBranch(branch, [commit('ABC-12: a thing')], xyz)[0], /xyz-N-what-it-does/);
 });
