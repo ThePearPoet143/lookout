@@ -61,3 +61,9 @@ test('a description whose last line does not name the model and tool fails', () 
   ]);
   assert.equal(checkBody(`${good}\n\nThanks!`).length, 1);
 });
+
+test("the repo's word limit replaces the default", () => {
+  const long = good.replace('The report counted skipped checks as passed.', 'word '.repeat(130));
+  assert.equal(checkBody(long).length, 1);
+  assert.deepEqual(checkBody(long, { maxWords: 150 }), []);
+});
