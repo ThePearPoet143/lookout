@@ -55,3 +55,24 @@ jobs:
       - uses: ./.lookout/checks/pr-body
         with:
           repo-settings: .repo/.github/lookout.json
+
+  secret-scan:
+    name: secret-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .lookout
+          persist-credentials: false
+      # The pull request's head with all history, so its base commit is there too.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          path: .scanned
+          persist-credentials: false
+      - uses: ./.lookout/checks/secret-scan
+        with:
+          path: .scanned

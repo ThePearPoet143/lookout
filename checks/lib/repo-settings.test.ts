@@ -32,9 +32,19 @@ test('a bad limit in the repo settings file is named', () => {
 
 test('the core checks read the repo settings file from the base branch, not the pull request', () => {
   const core = readFileSync(new URL('.github/workflows/core.yml', root), 'utf8');
-  const jobs = core.split(/^ {2}(?=[\w-]+:\n)/m).slice(1);
-  assert.equal(jobs.length, 2);
-  for (const job of jobs) {
+  const jobs = new Map(
+    core
+      .split(/^ {2}(?=[\w-]+:\n)/m)
+      .slice(1)
+      .map((job) => [job.slice(0, job.indexOf(':')), job]),
+  );
+  // Every text check reads the file, and so does any other job that passes it on.
+  const readers = new Set(Object.keys(DEFAULT_LIMITS));
+  for (const [name, job] of jobs) if (job.includes('repo-settings:')) readers.add(name);
+  assert.deepEqual([...readers].sort(), ['pr-body', 'pr-title']);
+  for (const name of readers) {
+    const job = jobs.get(name);
+    assert.ok(job, `core.yml has no ${name} job`);
     assert.match(job, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
     assert.match(job, new RegExp(`sparse-checkout: ${REPO_SETTINGS_PATH.replace(/\./g, '\\.')}\\n`));
     assert.match(job, new RegExp(`repo-settings: \\.repo/${REPO_SETTINGS_PATH.replace(/\./g, '\\.')}\\n`));
