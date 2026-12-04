@@ -27,6 +27,8 @@ test('the key is read from the "Fixes" first line, for the settings key only', (
   assert.equal(issueKeyOf({ body: 'Fixes XYZ-12', branch: 'other' }, settings), undefined);
   assert.equal(issueKeyOf({ body: 'Fixes XYZ-12', branch: 'other' }, fakeSettings('XYZ')), 'XYZ-12');
   assert.equal(issueKeyOf({ body: 'Words.\n\nFixes ABC-12', branch: 'other' }, settings), undefined);
+  assert.equal(issueKeyOf({ body: 'Fixes ABC-0', branch: 'other' }, settings), undefined);
+  assert.equal(issueKeyOf({ body: 'Fixes ABC-012', branch: 'other' }, settings), undefined);
 });
 
 test('without a "Fixes" line, the key comes from the branch name', () => {

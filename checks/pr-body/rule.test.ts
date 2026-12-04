@@ -48,10 +48,16 @@ test('a description in the shape passes', () => {
 
 test('a description without the "Fixes" first line fails', () => {
   assert.deepEqual(check(good.replace('Fixes ABC-12\n', '')), [
-    'The description\'s first line must be "Fixes ABC-12", naming the issue.',
+    'The description\'s first line must be "Fixes ABC-N", with N the number of the issue it fixes.',
   ]);
   assert.equal(check(good.replace('Fixes ABC-12', 'Fixes XYZ-12')).length, 1);
   assert.equal(check(`Some words.\n\n${good}`).length, 1);
+});
+
+test('an unfilled "Fixes ABC-0" first line fails, asking for the real issue', () => {
+  assert.deepEqual(check(good.replace('Fixes ABC-12', 'Fixes ABC-0')), [
+    'The description\'s first line must be "Fixes ABC-N", with N the number of the issue it fixes.',
+  ]);
 });
 
 test('a description without an opening paragraph fails', () => {
