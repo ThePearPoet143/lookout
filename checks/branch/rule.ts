@@ -9,7 +9,7 @@ export const RELEASE = { base: 'main', head: 'dev' };
 export const MAX_SUBJECT = 72;
 
 // The pull request targets dev, or is a release (dev into main). Each commit's
-// subject starts with the issue key the branch name holds, like "ABC-12: ",
+// subject starts with the issue key the branch name holds, like "ABC-N: ",
 // and is at most 72 characters. Merges of the base branch are skipped; a
 // release carries many issues' commits, so only its target is checked.
 export function checkBranch(pr: { base: string; head: string }, commits: Commit[], settings: Settings): string[] {
@@ -27,7 +27,7 @@ export function checkBranch(pr: { base: string; head: string }, commits: Commit[
     if (commit.mergesBase) continue;
     const name = `Commit ${commit.sha.slice(0, 7)} "${commit.subject}"`;
     const subjectKey = commit.subject.match(new RegExp(`^(${key}-\\d+): \\S`))?.[1];
-    if (!subjectKey) problems.push(`${name} must start with the issue key, like "${key}-12: ".`);
+    if (!subjectKey) problems.push(`${name} must start with the issue key, like "${key}-N: ".`);
     else if (branchKey && subjectKey !== branchKey) problems.push(`${name} names ${subjectKey}; the branch names ${branchKey}.`);
     if (commit.subject.length > MAX_SUBJECT) {
       problems.push(`${name} is ${commit.subject.length} characters; the most is ${MAX_SUBJECT}.`);
