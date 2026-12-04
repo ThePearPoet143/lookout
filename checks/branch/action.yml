@@ -1,0 +1,9 @@
+name: branch
+description: 'The pull request targets dev (only a release, dev into main, may target main); each commit subject starts with the branch name''s issue key, like "KEY-12: ", and is at most 72 characters. Merges of the base branch are skipped.'
+inputs:
+  path:
+    description: 'A full clone of the calling repo at the pull request''s head, with its branches.'
+    required: false
+runs:
+  using: node24
+  main: index.ts
