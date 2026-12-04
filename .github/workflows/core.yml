@@ -1,0 +1,49 @@
+# The core checks, for other repos to call:
+#
+#   jobs:
+#     lookout:
+#       uses: ThePearPoet143/lookout/.github/workflows/core.yml@dev
+#       with:
+#         issue-prefix: FAB
+#
+# Each job runs one check from checks/, under the name listed in checks/names.ts.
+name: core
+
+on:
+  workflow_call:
+    inputs:
+      issue-prefix:
+        description: The Linear issue prefix, like FAB.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  pr-title:
+    name: pr-title
+    runs-on: ubuntu-latest
+    steps:
+      # Check out lookout itself, at the commit of this workflow file.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .lookout
+          persist-credentials: false
+      - uses: ./.lookout/checks/pr-title
+        with:
+          issue-prefix: ${{ inputs.issue-prefix }}
+
+  pr-body:
+    name: pr-body
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .lookout
+          persist-credentials: false
+      - uses: ./.lookout/checks/pr-body

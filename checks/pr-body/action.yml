@@ -1,0 +1,5 @@
+name: pr-body
+description: The pull request description has Problem, Change, Scope and Verification, with a "Not checked:" line.
+runs:
+  using: node24
+  main: index.ts
