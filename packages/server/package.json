@@ -1,0 +1,11 @@
+{
+  "name": "@lookout/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/main.ts"
+  },
+  "dependencies": {
+    "@lookout/shared-types": "workspace:*"
+  }
+}
