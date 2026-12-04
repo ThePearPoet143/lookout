@@ -67,3 +67,15 @@ test("the repo's word limit replaces the default", () => {
   assert.equal(checkBody(long).length, 1);
   assert.deepEqual(checkBody(long, { maxWords: 150 }), []);
 });
+
+test('a revert description without a "Reverts #N" line fails', () => {
+  assert.deepEqual(checkBody(good, undefined, 'revert: what is undone (ABC-12)'), [
+    'A revert needs a "Reverts #N" line naming the pull request it undoes.',
+  ]);
+});
+
+test('a revert description with a "Reverts #N" line passes', () => {
+  const revert = good.replace('The report only.', 'The report only.\n\nReverts #110');
+  assert.deepEqual(checkBody(revert, undefined, 'revert: what is undone (ABC-12)'), []);
+  assert.deepEqual(checkBody(revert, undefined, 'revert(report): what is undone (ABC-12)'), []);
+});
