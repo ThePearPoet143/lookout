@@ -22,7 +22,8 @@ jobs:
 Rule sets and releases:
 
 - `rulesets/rulesets.ts` holds the rule sets for dev and main: changes only through pull requests, one approval, no
-  force-push, no deleting the branch, and every check in `checks/names.ts`, required as `lookout / <check>`.
+  force-push, no deleting the branch, and every check in `checks/names.ts`, required as `lookout / <check>`. A repo's
+  `ownChecks` in `settings.json`, like lookout's `tests`, are required too, by their own names.
 - `node rulesets/apply.ts` is a dry run: it prints the rules it would apply to each repo in `settings.json` and changes
   nothing. With `GH_TOKEN` set it also reads each repo's current rule sets. `--apply` creates or updates them; it
   needs a token with admin rights, so the owner runs it.

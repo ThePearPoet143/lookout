@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 
 export type GitHubUser = { githubId: number; login: string };
 export type Agent = GitHubUser & { appId: number };
-export type Repo = { githubId: number; name: string };
+// ownChecks: checks the repo's own workflows run, required by their full names
+// in its rule sets on top of the listed checks.
+export type Repo = { githubId: number; name: string; ownChecks?: string[] };
 export type Tracker = {
   name: string;
   team: { id: string; key: string };
@@ -45,6 +47,10 @@ export function parseSettings(value: unknown): Settings {
   s.repos.forEach((r, i) => {
     id(r?.githubId, `repos[${i}].githubId`);
     if (!/^[\w.-]+\/[\w.-]+$/.test(r?.name ?? '')) fail(`repos[${i}].name`, 'owner/name');
+    if (r.ownChecks !== undefined && !(Array.isArray(r.ownChecks) && r.ownChecks.length > 0
+      && r.ownChecks.every((c) => typeof c === 'string' && c.trim() !== ''))) {
+      fail(`repos[${i}].ownChecks`, 'a non-empty list of check names');
+    }
   });
   return s;
 }

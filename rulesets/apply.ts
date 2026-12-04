@@ -14,18 +14,19 @@ export type { Api };
 
 export async function applyRulesets(options: {
   repos: Repo[];
-  rulesets: Ruleset[];
+  rulesetsFor: (repo: Repo) => Ruleset[];
   api?: Api;
   dryRun: boolean;
   log: (line: string) => void;
 }): Promise<void> {
-  const { repos, rulesets, api, dryRun, log } = options;
+  const { repos, rulesetsFor, api, dryRun, log } = options;
   if (!dryRun && !api) throw new Error('Applying the rule sets needs a token in GH_TOKEN or GITHUB_TOKEN.');
   log(dryRun ? 'Dry run: nothing changes.' : 'Applying the rule sets.');
 
   for (const repo of repos) {
     log('');
     log(`${repo.name}`);
+    const rulesets = rulesetsFor(repo);
     const current = api ? await currentRulesets(api, repo) : undefined;
     if (api && !current) log('  (could not read the current rule sets)');
 
@@ -55,7 +56,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
   await applyRulesets({
     repos: loadSettings().repos,
-    rulesets: buildRulesets(),
+    rulesetsFor: (repo) => buildRulesets(undefined, repo.ownChecks),
     api: token ? gitHubApi(token) : undefined,
     dryRun: !process.argv.includes('--apply'),
     log: (line) => console.log(line),

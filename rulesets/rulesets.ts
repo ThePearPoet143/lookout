@@ -1,5 +1,6 @@
 // The rule sets for each repo's dev and main branches, as bodies for GitHub's
-// rulesets API. The required checks come from checks/names.ts, the one list.
+// rulesets API. The required checks come from checks/names.ts, the one list,
+// plus any checks a repo's own workflows run (ownChecks in settings.json).
 import { CHECK_NAMES } from '../checks/names.ts';
 
 // The job in a caller's workflow that runs core.yml. GitHub names each check
@@ -22,7 +23,7 @@ export function requiredChecks(names: readonly string[] = CHECK_NAMES): string[]
   return names.map((name) => `${CALLER_JOB} / ${name}`);
 }
 
-export function buildRulesets(names: readonly string[] = CHECK_NAMES): Ruleset[] {
+export function buildRulesets(names: readonly string[] = CHECK_NAMES, ownChecks: readonly string[] = []): Ruleset[] {
   return BRANCHES.map((branch) => ({
     name: `lookout: ${branch}`,
     target: 'branch',
@@ -48,7 +49,7 @@ export function buildRulesets(names: readonly string[] = CHECK_NAMES): Ruleset[]
         parameters: {
           strict_required_status_checks_policy: false,
           do_not_enforce_on_create: false,
-          required_status_checks: requiredChecks(names).map((context) => ({ context })),
+          required_status_checks: [...requiredChecks(names), ...ownChecks].map((context) => ({ context })),
         },
       },
     ],
