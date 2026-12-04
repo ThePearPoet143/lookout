@@ -1,5 +1,9 @@
 name: pr-body
-description: 'The pull request description has Problem, Change, Scope and Verification, with a "Not checked:" line.'
+description: 'The pull request description has Problem, Change, Scope and Verification, Problem and Change within pr-body.maxWords words (120 by default), a "Not checked:" line, and a last line naming the model and the tool.'
+inputs:
+  repo-settings:
+    description: 'Path to the calling repo''s settings file, checked out from the base branch. Missing means the default limits.'
+    required: false
 runs:
   using: node24
   main: index.ts

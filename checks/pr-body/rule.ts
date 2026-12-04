@@ -1,9 +1,13 @@
+import { DEFAULT_LIMITS, type Limits } from '../lib/repo-settings.ts';
+
 const SECTIONS = ['Problem', 'Change', 'Scope', 'Verification'];
-const MAX_PROBLEM_AND_CHANGE_WORDS = 120;
+// The last line names the model and the tool: "🤖 Some Model 1 · Some Tool".
+const LAST_LINE = /^🤖 \S.* · \S.*$/u;
 
 // A description has the four sections in order, Problem and Change together at
-// most 120 words, and a "Not checked:" line under Verification.
-export function checkBody(body: string | null): string[] {
+// most maxWords words, a "Not checked:" line under Verification, and a last
+// line naming the model and the tool.
+export function checkBody(body: string | null, limits: Limits['pr-body'] = DEFAULT_LIMITS['pr-body']): string[] {
   const text = (body ?? '').replace(/\r\n/g, '\n');
   const headings = [...text.matchAll(/^## (.+?)\s*$/gm)].map((m) => ({ name: m[1], at: m.index, end: m.index + m[0].length }));
   const found = headings.map((h) => h.name).filter((name) => SECTIONS.includes(name));
@@ -18,11 +22,15 @@ export function checkBody(body: string | null): string[] {
 
   const problems: string[] = [];
   const words = (section('Problem') + ' ' + section('Change')).split(/\s+/).filter(Boolean).length;
-  if (words > MAX_PROBLEM_AND_CHANGE_WORDS) {
-    problems.push(`Problem and Change together are ${words} words; the most is ${MAX_PROBLEM_AND_CHANGE_WORDS}.`);
+  if (words > limits.maxWords) {
+    problems.push(`Problem and Change together are ${words} words; the most is ${limits.maxWords}.`);
   }
   if (!/^\s*[-*] Not checked:/m.test(section('Verification'))) {
     problems.push('Verification needs a "- Not checked:" line.');
+  }
+  const lastLine = text.trimEnd().split('\n').at(-1)?.trim() ?? '';
+  if (!LAST_LINE.test(lastLine)) {
+    problems.push('The last line must name the model and the tool, like "🤖 Some Model 1 · Some Tool".');
   }
   return problems;
 }
