@@ -26,6 +26,8 @@ test('a bad field is named', () => {
   assert.throws(bad((s) => { s.tracker.team.key = 'abc'; }), /tracker\.team\.key/);
   assert.throws(bad((s) => { s.tracker.issueLink = 'https://tracker.example/issue'; }), /tracker\.issueLink/);
   assert.throws(bad((s) => { s.repos[0].name = 'no-owner'; }), /repos\[0\]\.name/);
+  assert.throws(bad((s) => { s.repos[0].ownChecks = []; }), /repos\[0\]\.ownChecks/);
+  assert.throws(bad((s) => { s.repos[0].ownChecks = ['']; }), /repos\[0\]\.ownChecks/);
 });
 
 test('the issue link comes from the template', () => {
