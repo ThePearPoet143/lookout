@@ -17,4 +17,23 @@ jobs:
       issue-prefix: FAB
 ```
 
-Run the tests with `node --test` (Node 22.18 or newer; no packages to install).
+The checks themselves need no packages: `node --test` runs their tests on Node 22.18 or newer.
+
+## The page
+
+lookout is also a pnpm workspace of three packages:
+
+- `packages/shared-types`: the shapes of a pull request and its checks.
+- `packages/server`: serves the saved records in `packages/server/records/` at `/api/pull-requests`.
+- `packages/screens`: the page in the browser. It gets its data only through the server's API; the lint
+  fails any import from the server into the screens, so nothing the server holds reaches the browser.
+
+```sh
+pnpm install
+pnpm dev        # the page on http://localhost:5173, the server on 127.0.0.1:8787
+pnpm test       # every test, checks included
+pnpm lint
+pnpm typecheck
+```
+
+The records are sample data about ThePearPoet143/ci-sandbox pull requests; lookout does not read GitHub yet.
