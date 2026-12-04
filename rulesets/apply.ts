@@ -2,6 +2,7 @@
 //
 //   node rulesets/apply.ts           a dry run: prints the rules it would apply, changes nothing
 //   node rulesets/apply.ts --apply   creates or updates the rule sets; needs a token with admin rights
+//   --repo <owner/name>              plans or applies that one repo's rule sets; it must be in settings.json
 //
 // The token comes from GH_TOKEN or GITHUB_TOKEN. Without one, a dry run prints the
 // rules but can't compare them with the rule sets each repo has now.
@@ -14,12 +15,15 @@ export type { Api };
 
 export async function applyRulesets(options: {
   repos: Repo[];
+  repo?: string;
   rulesetsFor: (repo: Repo) => Ruleset[];
   api?: Api;
   dryRun: boolean;
   log: (line: string) => void;
 }): Promise<void> {
-  const { repos, rulesetsFor, api, dryRun, log } = options;
+  const { rulesetsFor, api, dryRun, log } = options;
+  const repos = options.repo === undefined ? options.repos : options.repos.filter((r) => r.name === options.repo);
+  if (repos.length === 0) throw new Error(`${options.repo} is not a repo in settings.json; nothing was applied.`);
   if (!dryRun && !api) throw new Error('Applying the rule sets needs a token in GH_TOKEN or GITHUB_TOKEN.');
   log(dryRun ? 'Dry run: nothing changes.' : 'Applying the rule sets.');
 
@@ -54,8 +58,12 @@ async function currentRulesets(api: Api, repo: Repo): Promise<{ id: number; name
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
+  const at = process.argv.indexOf('--repo');
+  const repo = at === -1 ? undefined : process.argv[at + 1];
+  if (at !== -1 && (!repo || repo.startsWith('--'))) throw new Error('--repo needs a repo name, like owner/name.');
   await applyRulesets({
     repos: loadSettings().repos,
+    repo,
     rulesetsFor: (repo) => buildRulesets(undefined, repo.ownChecks),
     api: token ? gitHubApi(token) : undefined,
     dryRun: !process.argv.includes('--apply'),
