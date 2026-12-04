@@ -14,7 +14,7 @@ test('a pull request into dev whose commits name the branch key passes', () => {
 test('a commit subject without the issue key fails, naming the commit', () => {
   const problems = checkBranch(branch, [commit('ABC-12: a thing'), commit('a thing without its key')], abc);
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /^Commit 1234567 "a thing without its key" must start with the issue key, like "ABC-12: "\.$/);
+  assert.match(problems[0], /^Commit 1234567 "a thing without its key" must start with the issue key, like "ABC-N: "\.$/);
 });
 
 test('a commit subject over 72 characters fails', () => {
