@@ -42,3 +42,13 @@ pnpm typecheck
 ```
 
 The records are sample data about ThePearPoet143/ci-sandbox pull requests; lookout does not read GitHub yet.
+
+## Agents
+
+- `AGENTS.md` holds the rules for every agent tool. Codex reads it directly; `CLAUDE.md` imports it with `@AGENTS.md`,
+  so Claude Code loads the same rules.
+- `docs/rules.md` lists every rule as a check or judgment, what holds it, and why. `docs.test.ts` keeps the table
+  honest.
+- `.github/pull_request_template.md` has the sections `pr-body` checks.
+- Shared skills go in `.agents/skills/<name>/SKILL.md`, where Codex looks for them. Claude Code reads skills from
+  `.claude/skills/` instead. There are none yet.
