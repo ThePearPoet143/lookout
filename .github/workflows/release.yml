@@ -1,0 +1,47 @@
+# Tags a commit and writes its release notes. Run it by hand in lookout, or call
+# it from another repo; it releases the repo that runs it. A dry run (the default)
+# shows the tag and notes and creates nothing. A real release runs from main only.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The tag, like v1.2.3.'
+        required: true
+        type: string
+      dry-run:
+        description: 'Show the tag and notes only.'
+        required: false
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      dry-run:
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-latest
+    steps:
+      # Check out lookout itself, at the commit of this workflow file.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .lookout
+          persist-credentials: false
+      - uses: ./.lookout/release
+        with:
+          tag: ${{ inputs.tag }}
+          dry-run: ${{ inputs.dry-run }}
+          token: ${{ github.token }}
