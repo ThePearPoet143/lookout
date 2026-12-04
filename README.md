@@ -8,7 +8,23 @@ Checks for pull requests, shared by every repo through one core workflow.
 - `checks/lib/issue.ts` looks up a pull request's issue once, through any tracker, and keeps it by the pull request's ID.
 - `.github/lookout.json` in a calling repo sets its text limits, read from the pull request's base branch so a pull
   request can't loosen its own: `{ "pr-title": { "maxLength": 72 }, "pr-body": { "maxWords": 120 } }`. Without the
-  file, these defaults apply.
+  file, these defaults apply. The same file sets the size check, under `size`:
+
+  ```json
+  "size": {
+    "sizes": { "XS": 0, "S": 10, "M": 30, "L": 100, "XL": 500, "XXL": 1000 },
+    "reviewFrom": "M",
+    "failFrom": "XL",
+    "ignored": ["pnpm-lock.yaml", "package-lock.json", "*.lock", "go.sum", "dist/**", "build/**", "vendor/**",
+      "node_modules/**", "*.min.js", "*.generated.*"]
+  }
+  ```
+
+  Each size starts at its number of changed lines (added plus removed); `size:<size>` labels the pull request.
+  From `reviewFrom` it also gets `review:ai`, meaning an AI review is needed; from `failFrom` the check fails unless
+  the pull request is labelled `size-exempt` (re-run the check after labelling). `null` means never. Paths matching
+  `ignored` aren't counted; a glob without a slash matches the file name in any folder, and a repo's list replaces
+  the defaults. A release, dev into main, gets no size verdict.
 - `checks/names.ts` is the one list of check names. Rule sets require these names.
 - `checks/<name>/` holds each check: a node24 action run from `index.ts`, its rule, and the rule's tests.
 - `checks/report/` keeps one comment on each pull request: every check in `names.ts`, its result and, for a failure,

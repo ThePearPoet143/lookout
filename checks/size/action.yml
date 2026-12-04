@@ -1,0 +1,12 @@
+name: size
+description: 'Counts changed lines, leaving out ignored paths, sets the size:<size> label, and review:ai from size.reviewFrom; fails from size.failFrom unless labelled size-exempt. A release from dev gets no verdict.'
+inputs:
+  repo-settings:
+    description: 'Path to the calling repo''s settings file, checked out from the base branch. Missing means the default sizes and ignored paths.'
+    required: false
+  token:
+    description: 'A token with pull-requests write, to read the changed files and set the labels.'
+    required: true
+runs:
+  using: node24
+  main: index.ts

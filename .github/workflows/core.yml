@@ -5,7 +5,8 @@
 # every check and keeps one comment on the pull request; the calling job must
 # grant pull-requests: write. The checks read the org's values from settings.json
 # in lookout, so callers pass none.
-# The text checks read their limits from the calling repo's .github/lookout.json, taken
+# The size job labels the pull request, so it too needs pull-requests: write.
+# The text checks and the size check read their limits from the calling repo's .github/lookout.json, taken
 # from the pull request's base commit, so a pull request can't loosen its own limits.
 name: core
 
@@ -89,10 +90,40 @@ jobs:
         with:
           path: .scanned
 
+  # Labels the pull request by its size, so it alone may write pull requests.
+  # GitHub's docs: "pull-requests: write permits an action to add a label to a pull request."
+  size:
+    name: size
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      first-line: ${{ steps.check.outputs.first-line }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .lookout
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .repo
+          sparse-checkout: .github/lookout.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - id: check
+        uses: ./.lookout/checks/size
+        with:
+          repo-settings: .repo/.github/lookout.json
+          token: ${{ github.token }}
+
   # Lists every check in checks/names.ts; needs names each check job.
   report:
     name: report
-    needs: [pr-title, pr-body, secret-scan]
+    needs: [pr-title, pr-body, secret-scan, size]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
