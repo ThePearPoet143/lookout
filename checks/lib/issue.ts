@@ -17,15 +17,16 @@ export interface IssueRecords {
   put(record: IssueRecord): Promise<void>;
 }
 
-// The key on a description's "Fixes ABC-12" first line, for the settings' key.
+// The key on a description's "Fixes ABC-N" first line, for the settings' key.
+// N is a number from 1, so the template's unfilled "Fixes ABC-0" names no issue.
 export function fixesKey(body: string | null, settings: Settings): string | undefined {
   const key = settings.tracker.team.key;
   const first = (body ?? '').replace(/\r\n/g, '\n').trimStart().split('\n')[0].trim();
-  return first.match(new RegExp(`^Fixes (${key}-\\d+)$`))?.[1];
+  return first.match(new RegExp(`^Fixes (${key}-[1-9]\\d*)$`))?.[1];
 }
 
 // The pull request's issue key: the "Fixes" line, or else the branch name, like
-// "someone/abc-12-a-thing".
+// "someone/abc-45-a-thing".
 export function issueKeyOf(pr: { body: string | null; branch: string }, settings: Settings): string | undefined {
   const key = settings.tracker.team.key;
   const fromBranch = pr.branch.match(new RegExp(`(?:^|/)${key}-(\\d+)(?=$|[-/])`, 'i'));

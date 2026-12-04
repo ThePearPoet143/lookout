@@ -7,7 +7,7 @@ For every agent tool working in lookout. Checks hold the mechanical rules and sa
 ## Work
 
 - One issue, one branch, one pull request. Start only an issue that's out of Backlog.
-- Commits start with the issue key (`FAB-12: …`), have a subject of at most 72 characters, and end with your
+- Commits start with the issue key (`FAB-N: …`), have a subject of at most 72 characters, and end with your
   `Co-Authored-By:` trailer.
 - Pull requests go into `dev`, with auto-merge on. Merge into `main` only a pull request the owner names
   ("merge #110").
@@ -18,7 +18,7 @@ For every agent tool working in lookout. Checks hold the mechanical rules and sa
 
 ## Tests
 
-- Test first. The failing test is its own commit (`FAB-12: add failing test for …`), pushed before the code. A red
+- Test first. The failing test is its own commit (`FAB-N: add failing test for …`), pushed before the code. A red
   check on the branch is fine; the pull request's Tests section names that commit and its run.
 - Keep tests to the issue's "Done when".
 - Never skip, delete or loosen an existing test without saying so in the pull request.
@@ -34,10 +34,11 @@ For every agent tool working in lookout. Checks hold the mechanical rules and sa
 Fill in [the template](.github/pull_request_template.md). Lead with what changed for the reader.
 
 - The title reads `type(scope): what changed for the reader`, at most 72 characters, with no issue key.
-- The description's first line is `Fixes FAB-12`; a `Related: FAB-9` line may follow. Then an opening paragraph of at
-  most 80 words: what was wrong, and what happens now. Then `## Proof`, `## Tests`, `## Not in this change` and
-  `## Who did the work`, with the lines `- Written by <model>, in <tool>` and `- Checked by <who>`. Doc quotes and
-  extra run links go in a collapsed `<details><summary>Sources</summary>` at the end.
+- The description's first line is `Fixes FAB-N`, with N the issue's number; a `Related: FAB-N` line may follow.
+  Then an opening paragraph of at most 80 words: what was wrong, and what happens now. Then `## Proof`, `## Tests`,
+  `## Not in this change` and `## Who did the work`, with the lines `- Written by <model>, in <tool>` and
+  `- Checked by <who>`. Doc quotes and extra run links go in a collapsed `<details><summary>Sources</summary>` at the
+  end.
 - Tests name the failing test's commit and its run, and any test changed or removed, with why.
 - A revert is exempt from `Fixes`, the opening and the sections, but must name the pull request it undoes:
   `Reverts #110`, or `Reverts owner/repo#110` for this repo. GitHub's Revert button pull request (title

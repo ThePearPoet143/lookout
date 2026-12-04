@@ -9,7 +9,7 @@ const SECTIONS = ['Proof', 'Tests', 'Not in this change', 'Who did the work'];
 const REVERT_TITLE = /^revert(\([a-z0-9-]+\))?!?:/;
 
 // A description reads:
-//   Fixes KEY-12
+//   Fixes KEY-N
 //   Related: … (optional)
 //   an opening paragraph of at most maxWords words
 //   ## Proof, ## Tests, ## Not in this change, ## Who did the work, with
@@ -31,7 +31,7 @@ export function checkBody(
   const headings = [...text.matchAll(/^## (.+?)\s*$/gm)].map((m) => ({ name: m[1], at: m.index, end: m.index + m[0].length }));
 
   const fixes = fixesKey(text, settings);
-  if (!fixes) problems.push(`The description's first line must be "Fixes ${key}-12", naming the issue.`);
+  if (!fixes) problems.push(`The description's first line must be "Fixes ${key}-N", with N the number of the issue it fixes.`);
 
   // The opening: what comes before the first section, after the Fixes and Related lines.
   const lines = text.slice(0, headings[0]?.at ?? text.length).trim().split('\n');

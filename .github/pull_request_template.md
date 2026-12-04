@@ -1,5 +1,5 @@
 Fixes FAB-0
-<!-- The first line names your issue: "Fixes FAB-12". Add "Related: FAB-9" on the next line if another issue is involved. A revert needs none of this, only "Reverts #N". -->
+<!-- The first line names your issue: "Fixes FAB-N", with N its number. Add "Related: FAB-N" on the next line if another issue is involved. A revert needs none of this, only "Reverts #N". -->
 
 <!-- The opening, at most 80 words: what was wrong, and what happens now. Code names only where the reader would act on them. -->
 
