@@ -27,9 +27,9 @@ requests with one approval.
 | Never skip, delete or loosen a test without saying so | check | FAB-40 | Deleted test files and added skip or todo marks are in the diff. Loosening a test stays judgment. |
 | Never paste a secret into a file | check | FAB-8 | The secret scan reads the files a pull request adds. Chats and command lines stay judgment. |
 | No tracker token as a repo secret | check | FAB-41 | GitHub's API "Lists all secrets available in a repository without revealing their encrypted values", so secret names can be checked. |
-| Title reads type(scope): what changed (KEY-12), at most 72 characters | check | `pr-title` | The title is text with a fixed shape. |
-| Description has Problem, Change, Scope and Verification, Problem and Change at most 120 words, and a "Not checked:" line | check | `pr-body` | The description is text with a fixed shape. |
-| The last line names the model and the tool | check | `pr-body` once FAB-4 lands | One line with a fixed shape. |
+| Title reads type(scope): what changed (KEY-12), at most 72 characters | check | `pr-title` | The title is text with a fixed shape. A calling repo can set its own limit in `.github/lookout.json`, read at the base commit. |
+| Description has Problem, Change, Scope and Verification, Problem and Change at most 120 words, and a "Not checked:" line | check | `pr-body` | The description is text with a fixed shape. A calling repo can set its own word limit in `.github/lookout.json`, read at the base commit. |
+| The last line names the model and the tool | check | `pr-body` | One line with a fixed shape. |
 | A fix names its Red step | check | FAB-42 | The title's type says it is a fix; the Red line is text. |
 | No other credit line, no "Generated with", no session links | check | FAB-43 | Those lines have known shapes. |
 | Every claim about a library, tool or service quotes its docs, fetched now | judgment | none | Whether a quote backs a claim takes reading both. |
@@ -39,3 +39,4 @@ requests with one approval.
 | An issue has a title of at most 60 characters, a body of at most 80 words, and a "Done when:" line | check | FAB-44 | The limits are counts and one line; it needs the tracker read through lookout's app, perhaps as part of FAB-12's issue audit. |
 | A doc enters the repo only with the piece it describes | judgment | none | Whether the piece works takes judgment. |
 | Org values live in settings.json | check | lookout's tests: checks/lib/settings.test.ts | A test fails if code names an org value directly. |
+| The screens never import from the server | check | lookout's tests: eslint.config.test.ts, and the lint in CI | The lint fails any import from `packages/server` into `packages/screens`; its test plants such imports. |

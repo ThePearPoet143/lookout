@@ -45,6 +45,7 @@ other credit line, no "Generated with", no session links.
 - An issue has a title of at most 60 characters, a body of at most 80 words, and a "Done when:" line.
 - A doc enters the repo only with the piece it describes, once that piece works.
 - Org values (owner, agents, issue key, repos) live in `settings.json`; code reads them from there.
+- The screens get data only through the server's API, never by importing from `packages/server`.
 
 ## Skills
 
