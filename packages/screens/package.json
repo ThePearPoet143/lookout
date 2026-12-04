@@ -1,0 +1,14 @@
+{
+  "name": "@lookout/screens",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@lookout/shared-types": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "8.4.1"
+  }
+}

@@ -6,6 +6,9 @@ Checks for pull requests, shared by every repo through one core workflow.
   repos. Each is kept by its GitHub or tracker ID; logins, names and keys are labels. Checks read it, and a test fails if
   code names one of these values directly. Change the issue key there and the checks expect the new key.
 - `checks/lib/issue.ts` looks up a pull request's issue once, through any tracker, and keeps it by the pull request's ID.
+- `.github/lookout.json` in a calling repo sets its text limits, read from the pull request's base branch so a pull
+  request can't loosen its own: `{ "pr-title": { "maxLength": 72 }, "pr-body": { "maxWords": 120 } }`. Without the
+  file, these defaults apply.
 - `checks/names.ts` is the one list of check names. Rule sets require these names.
 - `checks/<name>/` holds each check: a node24 action run from `index.ts`, its rule, and the rule's tests.
 - `checks/report/` keeps one comment on each pull request: every check in `names.ts`, its result and, for a failure,
@@ -25,4 +28,23 @@ jobs:
     uses: ThePearPoet143/lookout/.github/workflows/core.yml@dev
 ```
 
-Run the tests with `node --test` (Node 22.18 or newer; no packages to install).
+The checks themselves need no packages: `node --test` runs their tests on Node 22.18 or newer.
+
+## The page
+
+lookout is also a pnpm workspace of three packages:
+
+- `packages/shared-types`: the shapes of a pull request and its checks.
+- `packages/server`: serves the saved records in `packages/server/records/` at `/api/pull-requests`.
+- `packages/screens`: the page in the browser. It gets its data only through the server's API; the lint
+  fails any import from the server into the screens, so nothing the server holds reaches the browser.
+
+```sh
+pnpm install
+pnpm dev        # the page on http://localhost:5173, the server on 127.0.0.1:8787
+pnpm test       # every test, checks included
+pnpm lint
+pnpm typecheck
+```
+
+The records are sample data about ThePearPoet143/ci-sandbox pull requests; lookout does not read GitHub yet.

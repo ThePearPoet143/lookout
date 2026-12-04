@@ -1,0 +1,11 @@
+{
+  "githubId": 5639481338,
+  "repo": { "githubId": 1463041514, "name": "ThePearPoet143/ci-sandbox" },
+  "number": 24,
+  "title": "test(ts): 140 words fail the TypeScript check (HQ-67)",
+  "url": "https://github.com/ThePearPoet143/ci-sandbox/pull/24",
+  "checks": [
+    { "name": "pr-title", "state": "passed" },
+    { "name": "pr-body", "state": "failed" }
+  ]
+}
