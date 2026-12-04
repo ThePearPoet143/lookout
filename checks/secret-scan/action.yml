@@ -1,0 +1,9 @@
+name: secret-scan
+description: "gitleaks, at a pinned and checksummed version, finds no secret in the pull request's commits; exceptions come from the base branch only."
+inputs:
+  path:
+    description: "The checkout of the pull request's repo, with its full history."
+    default: .
+runs:
+  using: node24
+  main: index.ts
