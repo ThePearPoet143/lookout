@@ -13,7 +13,7 @@ test("CLAUDE.md imports AGENTS.md, so Claude Code loads the same rules", () => {
 });
 
 test('the pull request template passes pr-body as it stands', () => {
-  assert.deepEqual(checkBody(read('.github/pull_request_template.md')), []);
+  assert.deepEqual(checkBody(read('.github/pull_request_template.md'), loadSettings()), []);
 });
 
 // The rows of the table in docs/rules.md: rule, kind, enforced by, why.
