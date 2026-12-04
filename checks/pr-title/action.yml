@@ -1,0 +1,9 @@
+name: pr-title
+description: 'The pull request title reads "type(scope): what changed (KEY-12)", at most 72 characters.'
+inputs:
+  issue-prefix:
+    description: The Linear issue prefix, like FAB.
+    required: true
+runs:
+  using: node24
+  main: index.ts
