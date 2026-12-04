@@ -21,7 +21,7 @@ export function checkBranch(pr: { base: string; head: string }, commits: Commit[
   }
   const branchKey = pr.head.match(new RegExp(`(?:^|[^A-Za-z0-9])(${key}-\\d+)(?![0-9])`, 'i'))?.[1].toUpperCase();
   if (!branchKey) {
-    problems.push(`The branch name "${pr.head}" must hold the issue key, like ${key.toLowerCase()}-12-what-it-does.`);
+    problems.push(`The branch name "${pr.head}" must hold the issue key, like ${key.toLowerCase()}-N-what-it-does.`);
   }
   for (const commit of commits) {
     if (commit.mergesBase) continue;
