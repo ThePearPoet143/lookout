@@ -48,18 +48,24 @@ test('the verdict labels the size and asks for an AI review from reviewFrom', ()
   assert.deepEqual([small.pass, small.label, small.review], [true, 'size:S', false]);
   const medium = verdict(30);
   assert.deepEqual([medium.pass, medium.label, medium.review], [true, 'size:M', true]);
-  assert.match(medium.message, /review needed/i);
+  assert.match(medium.message, /review needed \(needs-ai-review\)/i);
   assert.equal(verdict(30, { settings: { ...DEFAULT_SIZE, reviewFrom: 'L' } }).review, false);
   assert.equal(verdict(5000, { settings: { ...DEFAULT_SIZE, reviewFrom: null } }).review, false);
 });
 
+test('by default no size fails the verdict', () => {
+  assert.equal(DEFAULT_SIZE.failFrom, null);
+  assert.equal(verdict(5000).pass, true);
+});
+
 test('from failFrom the verdict fails, unless the pull request is labelled size-exempt', () => {
-  assert.equal(verdict(499).pass, true);
-  const big = verdict(500);
+  const settings = { ...DEFAULT_SIZE, failFrom: 'XL' };
+  assert.equal(verdict(499, { settings }).pass, true);
+  const big = verdict(500, { settings });
   assert.deepEqual([big.pass, big.label], [false, 'size:XL']);
   assert.match(big.message, /size-exempt/);
-  assert.equal(verdict(1000).pass, false);
-  assert.equal(verdict(1000, { exempt: true }).pass, true);
+  assert.equal(verdict(1000, { settings }).pass, false);
+  assert.equal(verdict(1000, { settings, exempt: true }).pass, true);
   assert.equal(verdict(1000, { settings: { ...DEFAULT_SIZE, failFrom: null } }).pass, true);
 });
 
@@ -79,9 +85,9 @@ test('a release pull request, dev into main in the same repo, gets no size verdi
 });
 
 test('the labels follow the size as the pull request grows and shrinks', () => {
-  assert.deepEqual(labelChanges(['bug', 'size:S'], verdict(40)), { add: ['size:M', 'review:ai'], remove: ['size:S'] });
-  assert.deepEqual(labelChanges(['size:M', 'review:ai'], verdict(5)), { add: ['size:XS'], remove: ['size:M', 'review:ai'] });
-  assert.deepEqual(labelChanges(['size:M', 'review:ai'], verdict(40)), { add: [], remove: [] });
+  assert.deepEqual(labelChanges(['bug', 'size:S'], verdict(40)), { add: ['size:M', 'needs-ai-review'], remove: ['size:S'] });
+  assert.deepEqual(labelChanges(['size:M', 'needs-ai-review'], verdict(5)), { add: ['size:XS'], remove: ['size:M', 'needs-ai-review'] });
+  assert.deepEqual(labelChanges(['size:M', 'needs-ai-review'], verdict(40)), { add: [], remove: [] });
   assert.deepEqual(labelChanges(['size:XS'], verdict(5000, { release: true })), { add: [], remove: [] });
 });
 
