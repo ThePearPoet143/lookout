@@ -2,6 +2,8 @@
 import { appendFileSync, readFileSync } from 'node:fs';
 
 export type PullRequest = { number: number; title: string; body: string | null; head: { sha: string } };
+// The repository the event occurred in: for a pull request, its own repo, as "owner/name".
+export type Repository = { full_name: string };
 
 // GitHub passes each input as INPUT_<NAME>, upper-cased, spaces as underscores.
 export function getInput(name: string): string {
@@ -9,10 +11,13 @@ export function getInput(name: string): string {
 }
 
 export function readPullRequest(): PullRequest | undefined {
+  return readEvent()?.pull_request;
+}
+
+function readEvent(): { pull_request?: PullRequest; repository?: Repository } | undefined {
   const path = process.env.GITHUB_EVENT_PATH;
   if (!path) return undefined;
-  const event = JSON.parse(readFileSync(path, 'utf8'));
-  return event.pull_request;
+  return JSON.parse(readFileSync(path, 'utf8'));
 }
 
 // Reports problems as error annotations and fails the step if there are any.
@@ -35,11 +40,11 @@ function escape(text: string): string {
 }
 
 // Runs a check against the pull request in the event, or notes that there is none.
-export function runOnPullRequest(check: (pr: PullRequest) => string[]): void {
-  const pr = readPullRequest();
-  if (!pr) {
+export function runOnPullRequest(check: (pr: PullRequest, repo: Repository) => string[]): void {
+  const event = readEvent();
+  if (!event?.pull_request || !event.repository) {
     console.log('::notice::Not a pull request event; nothing to check.');
     return;
   }
-  report(check(pr));
+  report(check(event.pull_request, event.repository));
 }
