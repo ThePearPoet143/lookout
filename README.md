@@ -14,15 +14,16 @@ Checks for pull requests, shared by every repo through one core workflow.
   "size": {
     "sizes": { "XS": 0, "S": 10, "M": 30, "L": 100, "XL": 500, "XXL": 1000 },
     "reviewFrom": "M",
-    "failFrom": "XL",
+    "failFrom": null,
     "ignored": ["pnpm-lock.yaml", "package-lock.json", "*.lock", "go.sum", "dist/**", "build/**", "vendor/**",
       "node_modules/**", "*.min.js", "*.generated.*"]
   }
   ```
 
   Each size starts at its number of changed lines (added plus removed); `size:<size>` labels the pull request.
-  From `reviewFrom` it also gets `review:ai`, meaning an AI review is needed; from `failFrom` the check fails unless
-  the pull request is labelled `size-exempt` (re-run the check after labelling). `null` means never. Paths matching
+  From `reviewFrom` it also gets `needs-ai-review`, meaning an AI review is needed; from `failFrom` the check fails
+  unless the pull request is labelled `size-exempt` (re-run the check after labelling). `null` means never; by
+  default no size fails. Paths matching
   `ignored` aren't counted; a glob without a slash matches the file name in any folder, and a repo's list replaces
   the defaults. A release, dev into main, gets no size verdict.
 - `checks/names.ts` is the one list of check names. Rule sets require these names.

@@ -34,7 +34,7 @@ export type SizeSettings = { sizes: Record<string, number>; reviewFrom: string |
 export const DEFAULT_SIZE: SizeSettings = {
   sizes: { XS: 0, S: 10, M: 30, L: 100, XL: 500, XXL: 1000 },
   reviewFrom: 'M',
-  failFrom: 'XL',
+  failFrom: null,
   ignored: [
     'pnpm-lock.yaml', 'package-lock.json', '*.lock', 'go.sum',
     'dist/**', 'build/**', 'vendor/**', 'node_modules/**', '*.min.js', '*.generated.*',

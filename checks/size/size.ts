@@ -3,7 +3,7 @@
 // needed, and whether it is too big. A release gets no verdict.
 import type { SizeSettings } from '../lib/repo-settings.ts';
 
-export const REVIEW_LABEL = 'review:ai';
+export const REVIEW_LABEL = 'needs-ai-review';
 export const EXEMPT_LABEL = 'size-exempt';
 export const SIZE_PREFIX = 'size:';
 
