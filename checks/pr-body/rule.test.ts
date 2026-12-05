@@ -26,15 +26,14 @@ ci-sandbox#28 shows the skipped count.
 
 - Forks.
 
-## Who did the work
-
-- Written by Some Model 1, in Some Tool
-- Checked by some-owner
-
 <details><summary>Sources</summary>
 
 A quote.
 </details>
+
+---
+- Written by Some Model 1, in Some Tool
+- Checked by some-owner
 `;
 
 const check = (body: string | null, title = 'fix(report): skipped checks count separately') =>
@@ -79,18 +78,28 @@ test("the repo's word limit replaces the default for the opening", () => {
 });
 
 test('each missing section fails with its own message', () => {
-  for (const name of ['Proof', 'Tests', 'Not in this change', 'Who did the work']) {
+  for (const name of ['Proof', 'Tests', 'Not in this change']) {
     const missing = good.replace(`## ${name}\n`, `## Other\n`);
     assert.ok(check(missing).includes(`The description needs a "## ${name}" section.`), name);
   }
 });
 
-test('Who did the work needs who wrote it and who checked it', () => {
+test('the description ends with a "---" line, then who wrote it and who checked it', () => {
   assert.deepEqual(check(good.replace('- Written by Some Model 1, in Some Tool\n', '')), [
-    '"## Who did the work" needs a "- Written by <model>, in <tool>" line.',
+    'After the closing "---" line, the description needs a "- Written by <model>, in <tool>" line.',
   ]);
   assert.deepEqual(check(good.replace('- Checked by some-owner\n', '')), [
-    '"## Who did the work" needs a "- Checked by <who>" line.',
+    'After the closing "---" line, the description needs a "- Checked by <who>" line.',
+  ]);
+  assert.deepEqual(check(good.replace('---\n', '')), [
+    'The description must end with a "---" line, then "- Written by <model>, in <tool>" and "- Checked by <who>".',
+  ]);
+});
+
+test('a description with the old "## Who did the work" heading fails, pointing to the "---" ending', () => {
+  const old = good.replace('---\n', '## Who did the work\n\n');
+  assert.deepEqual(check(old), [
+    '"## Who did the work" is no longer used: end the description with a "---" line, then "- Written by <model>, in <tool>" and "- Checked by <who>".',
   ]);
 });
 
