@@ -21,17 +21,17 @@ const TEST_FILE = /(^|\/)(__tests__|tests?)\/|[._-](test|spec)\.[^/]+$|(^|\/)tes
 
 // Skip and todo marks, looked for in test files: node:test, Jest, Vitest and
 // Mocha's .skip/.todo and x-prefixed forms, node:test's { skip: … } option,
-// pytest, unittest and Go.
+// pytest, unittest, Go, and Pester's -Skip and -Pending.
 const SKIP_MARK =
-  /\b(?:it|test|describe|suite|context)\.(?:skip|todo)\b|\bx(?:it|test|describe)\s*\(|\{[^}]*\b(?:skip|todo)\s*:|\bt\.(?:skip|todo|Skip|SkipNow|Skipf)\s*\(|@pytest\.mark\.(?:skip|skipif|xfail)\b|@unittest\.skip/;
+  /\b(?:it|test|describe|suite|context)\.(?:skip|todo)\b|\bx(?:it|test|describe)\s*\(|\{[^}]*\b(?:skip|todo)\s*:|\bt\.(?:skip|todo|Skip|SkipNow|Skipf)\s*\(|@pytest\.mark\.(?:skip|skipif|xfail)\b|@unittest\.skip|\s-(?:Skip|Pending)\b/;
 
 // Coverage-ignore marks, looked for in every file: istanbul, c8 and v8
 // comments, coverage.py's pragma, and lcov's exclusion markers.
 const COVERAGE_MARK = /\b(?:istanbul|c8|v8)\s+ignore\b|\bpragma:\s*no\s*cover\b|\bLCOV_EXCL/i;
 
 // An assertion line: assert(…), assert.x(…), Python's assert statement,
-// expect(…), .should, or a matcher like .toBe(…).
-const ASSERTION = /\bassert(?:\.\w+)?\s*\(|^\s*assert\s|\bexpect\s*\(|\.should\b|\.to[A-Z]\w*\s*\(|\bself\.assert\w*\s*\(/;
+// expect(…), .should, a matcher like .toBe(…), or Pester's Should -Be.
+const ASSERTION = /\bassert(?:\.\w+)?\s*\(|^\s*assert\s|\bexpect\s*\(|\.should\b|\.to[A-Z]\w*\s*\(|\bself\.assert\w*\s*\(|\bShould\s+-\w/;
 
 export function isTestFile(path: string): boolean {
   return TEST_FILE.test(path);
