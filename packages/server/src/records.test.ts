@@ -31,3 +31,8 @@ test("each saved record keeps GitHub's numeric IDs for the pull request and its 
     );
   }
 });
+
+test('there are saved records for ci-sandbox #16 to #19', () => {
+  const numbers = readRecords(new URL('../records/', import.meta.url)).map((pr) => pr.number);
+  for (const n of [16, 17, 18, 19]) assert.ok(numbers.includes(n), `#${n} has a record`);
+});
