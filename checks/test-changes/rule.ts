@@ -23,7 +23,7 @@ const TEST_FILE = /(^|\/)(__tests__|tests?)\/|[._-](test|spec)\.[^/]+$|(^|\/)tes
 // Mocha's .skip/.todo and x-prefixed forms, node:test's { skip: … } option,
 // pytest, unittest, Go, and Pester's -Skip and -Pending.
 const SKIP_MARK =
-  /\b(?:it|test|describe|suite|context)\.(?:skip|todo)\b|\bx(?:it|test|describe)\s*\(|\{[^}]*\b(?:skip|todo)\s*:|\bt\.(?:skip|todo|Skip|SkipNow|Skipf)\s*\(|@pytest\.mark\.(?:skip|skipif|xfail)\b|@unittest\.skip|\s-(?:Skip|Pending)\b/;
+  /\b(?:it|test|describe|suite|context)\.(?:skip|todo)\b|\bx(?:it|test|describe)\s*\(|\{[^}]*\b(?:skip|todo)\s*:|\bt\.(?:skip|todo|Skip|SkipNow|Skipf)\s*\(|@pytest\.mark\.(?:skip|skipif|xfail)\b|@unittest\.skip|\b(?:It|Context|Describe)\b.*\s-(?:Skip|Pending)\b/;
 
 // Coverage-ignore marks, looked for in every file: istanbul, c8 and v8
 // comments, coverage.py's pragma, and lcov's exclusion markers.
