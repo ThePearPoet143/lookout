@@ -1,81 +1,117 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { fakeSettings } from '../lib/fixture.ts';
 import { checkBody } from './rule.ts';
 
-const good = `## Problem
+const abc = fakeSettings('ABC');
+const repo = 'some-owner/some-repo';
 
-The report counted skipped checks as passed.
+const opening = 'The report counted skipped checks as passed. Skipped checks now get their own count.';
 
-## Change
+const good = `Fixes ABC-12
+Related: ABC-9
 
-Skipped checks get their own count in the report.
+${opening}
 
-## Scope
+## Proof
 
-The report only.
+ci-sandbox#28 shows the skipped count.
 
-## Verification
+## Tests
 
-- Red: the new test failed before the change.
-- Green: every test passes.
-- Not checked: nothing; the change is covered by its test.
+- Failing test pushed first, in its own commit, and it failed.
+- After the change: every test passes.
 
-🤖 Claude Opus 5.5 · Claude Code`;
+## Not in this change
 
-test('a well-formed description passes', () => {
-  assert.deepEqual(checkBody(good), []);
-  assert.deepEqual(checkBody(good.replace(/\n/g, '\r\n')), []);
+- Forks.
+
+## Who did the work
+
+- Written by Some Model 1, in Some Tool
+- Checked by some-owner
+
+<details><summary>Sources</summary>
+
+A quote.
+</details>
+`;
+
+const check = (body: string | null, title = 'fix(report): skipped checks count separately') =>
+  checkBody(body, abc, undefined, { title, repo });
+
+test('a description in the shape passes', () => {
+  assert.deepEqual(check(good), []);
+  assert.deepEqual(check(good.replace(/\n/g, '\r\n')), []);
+  assert.deepEqual(check(good.replace('Related: ABC-9\n', '')), []);
+});
+
+test('a description without the "Fixes" first line fails', () => {
+  assert.deepEqual(check(good.replace('Fixes ABC-12\n', '')), [
+    'The description\'s first line must be "Fixes ABC-N", with N the number of the issue it fixes.',
+  ]);
+  assert.equal(check(good.replace('Fixes ABC-12', 'Fixes XYZ-12')).length, 1);
+  assert.equal(check(`Some words.\n\n${good}`).length, 1);
+});
+
+test('an unfilled "Fixes ABC-0" first line fails, asking for the real issue', () => {
+  assert.deepEqual(check(good.replace('Fixes ABC-12', 'Fixes ABC-0')), [
+    'The description\'s first line must be "Fixes ABC-N", with N the number of the issue it fixes.',
+  ]);
+});
+
+test('a description without an opening paragraph fails', () => {
+  assert.deepEqual(check(good.replace(`${opening}\n\n`, '')), [
+    'The description needs an opening paragraph before the first section: what was wrong, and what happens now.',
+  ]);
+});
+
+test('an opening paragraph over 80 words fails', () => {
+  const long = good.replace(opening, 'word '.repeat(81));
+  assert.deepEqual(check(long), ['The opening paragraph is 81 words; the most is 80.']);
+  assert.deepEqual(check(good.replace(opening, 'word '.repeat(80))), []);
+});
+
+test("the repo's word limit replaces the default for the opening", () => {
+  const long = good.replace(opening, 'word '.repeat(130));
+  assert.equal(check(long).length, 1);
+  assert.deepEqual(checkBody(long, abc, { maxWords: 150 }, { title: 'fix: x', repo }), []);
+});
+
+test('each missing section fails with its own message', () => {
+  for (const name of ['Proof', 'Tests', 'Not in this change', 'Who did the work']) {
+    const missing = good.replace(`## ${name}\n`, `## Other\n`);
+    assert.ok(check(missing).includes(`The description needs a "## ${name}" section.`), name);
+  }
+});
+
+test('Who did the work needs who wrote it and who checked it', () => {
+  assert.deepEqual(check(good.replace('- Written by Some Model 1, in Some Tool\n', '')), [
+    '"## Who did the work" needs a "- Written by <model>, in <tool>" line.',
+  ]);
+  assert.deepEqual(check(good.replace('- Checked by some-owner\n', '')), [
+    '"## Who did the work" needs a "- Checked by <who>" line.',
+  ]);
 });
 
 test('an empty description fails', () => {
-  assert.equal(checkBody(null).length, 1);
-  assert.equal(checkBody('').length, 1);
+  assert.ok(check(null).length > 1);
+  assert.ok(check('').length > 1);
 });
 
-test('a missing section fails', () => {
-  assert.equal(checkBody(good.replace('## Scope', '## Range')).length, 1);
+// Exactly what GitHub's Revert button wrote for ci-sandbox#32.
+test("GitHub's Revert button pull request passes as it is", () => {
+  assert.deepEqual(check(`Reverts ${repo}#13`, 'Revert "Update CODEOWNERS"'), []);
 });
 
-test('sections out of order fail', () => {
-  const swapped = good.replace('## Problem', '## TEMP').replace('## Change', '## Problem').replace('## TEMP', '## Change');
-  assert.equal(checkBody(swapped).length, 1);
+test('a revert is exempt from the shape but must name the pull request it undoes', () => {
+  assert.deepEqual(check('Reverts #110', 'revert: what is undone'), []);
+  assert.deepEqual(check('Reverts #110', 'revert(report): what is undone'), []);
+  const message = `A revert needs a "Reverts #N" or "Reverts ${repo}#N" line naming the pull request it undoes.`;
+  assert.deepEqual(check('Undoes the report change.', 'revert: what is undone'), [message]);
+  assert.deepEqual(check('Undoes the report change.', 'Revert "Update CODEOWNERS"'), [message]);
 });
 
-test('Verification without a "Not checked:" line fails', () => {
-  assert.deepEqual(checkBody(good.replace('- Not checked:', '- Skipped:')), ['Verification needs a "- Not checked:" line.']);
-});
-
-test('a "Not checked:" line outside Verification does not count', () => {
-  const moved = good.replace('- Not checked: nothing; the change is covered by its test.', '').replace('The report only.', '- Not checked: x');
-  assert.equal(checkBody(moved).length, 1);
-});
-
-test('Problem and Change over 120 words fail', () => {
-  const long = good.replace('The report counted skipped checks as passed.', 'word '.repeat(120));
-  assert.match(checkBody(long)[0], /words; the most is 120/);
-});
-
-test('a description whose last line does not name the model and tool fails', () => {
-  assert.deepEqual(checkBody(good.replace('🤖 Claude Opus 5.5 · Claude Code', '🤖 Generated by a robot')), [
-    'The last line must name the model and the tool, like "🤖 Some Model 1 · Some Tool".',
-  ]);
-  assert.equal(checkBody(`${good}\n\nThanks!`).length, 1);
-});
-
-test("the repo's word limit replaces the default", () => {
-  const long = good.replace('The report counted skipped checks as passed.', 'word '.repeat(130));
-  assert.equal(checkBody(long).length, 1);
-  assert.deepEqual(checkBody(long, { maxWords: 150 }), []);
-});
-
-test('a revert description without a "Reverts #N" line fails', () => {
-  assert.deepEqual(checkBody(good, undefined, 'revert: what is undone (ABC-12)'), [
-    'A revert needs a "Reverts #N" line naming the pull request it undoes.',
-  ]);
-});
-
-test('a revert description with a "Reverts #N" line passes', () => {
-  const revert = good.replace('The report only.', 'The report only.\n\nReverts #110');
-  assert.deepEqual(checkBody(revert, undefined, 'revert: what is undone (ABC-12)'), []);
-  assert.deepEqual(checkBody(revert, undefined, 'revert(report): what is undone (ABC-12)'), []);
+test("a revert naming another repo's pull request fails", () => {
+  assert.equal(check('Reverts other-owner/other-repo#13', 'Revert "Update CODEOWNERS"').length, 1);
 });
