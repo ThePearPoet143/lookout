@@ -31,3 +31,24 @@ test('lists each pull request, linked, with each of its checks', () => {
   );
 });
 
+
+test('escapes markup in a pull request title', () => {
+  const html = renderPullRequests([pr(3, '<script>alert(1)</script>', [])]);
+  assert.ok(!html.includes('<script>'), html);
+  assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'), html);
+});
+
+test('escapes markup in a check name', () => {
+  const html = renderPullRequests([
+    pr(4, 'fix: four (FAB-4)', [{ name: '<img src=x onerror=alert(1)>', state: 'passed' }]),
+  ]);
+  assert.ok(!html.includes('<img'), html);
+  assert.ok(html.includes('<li>&lt;img src=x onerror=alert(1)&gt;: passed</li>'), html);
+});
+
+test('a quote in a pull request URL stays inside href', () => {
+  const html = renderPullRequests([
+    { ...pr(5, 'fix: five (FAB-5)', []), url: 'https://example.com/" onmouseover="alert(1)' },
+  ]);
+  assert.ok(html.includes('<a href="https://example.com/&quot; onmouseover=&quot;alert(1)">'), html);
+});
