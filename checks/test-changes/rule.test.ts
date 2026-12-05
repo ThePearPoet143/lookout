@@ -117,3 +117,18 @@ test('adding a new test needs no reason', () => {
 test('it counts the test lines and the code lines a pull request changes', () => {
   assert.deepEqual(countLines(parseDiff(changesExpected + addsCoverageIgnore)), { test: 2, code: 2 });
 });
+
+// ci-sandbox's tests are Pester: tests/Add.Tests.ps1.
+test("Pester's Should assertions and -Skip marks count too", () => {
+  const pester = (removed: string, added: string) => `diff --git a/tests/Add.Tests.ps1 b/tests/Add.Tests.ps1
+index 1111111..2222222 100644
+--- a/tests/Add.Tests.ps1
++++ b/tests/Add.Tests.ps1
+@@ -4 +4 @@ Describe 'Add-Number' {
+-${removed}
++${added}
+`;
+  const it = "    It 'adds two numbers' { Add-Number 2 3 | Should -Be 5 }";
+  assert.equal(check(pester(it, it.replace('-Be 5', '-Be 6')), silent).length, 1);
+  assert.equal(check(pester(it, it.replace("numbers'", "numbers' -" + 'Skip')), silent).length, 1);
+});
