@@ -17,7 +17,7 @@ requests with one approval.
 | Pull requests go into dev | check | FAB-7 | The base branch is a field of the pull request. |
 | Auto-merge is on | judgment | none | Agents turn it on after the pull request opens, and the owner may turn it off on purpose; a check would fail every new pull request and every deliberate hold. |
 | Merge into main only a pull request the owner names | check | rule set: one approval on main and dev | GitHub lets no one approve their own pull request, so the owner's approval is the gate. Which pull request the owner named stays judgment. |
-| Never bypass a rule set or use gh pr merge --admin | check | rule set, and FAB-12's bypass report | The rule set refuses the merge; the daily report shows any bypass that got through. |
+| Never bypass a rule set or use gh pr merge --admin | check | rule set, and FAB-50's bypass report | The rule set refuses the merge; the bypass report will show any bypass that got through. |
 | No force-push to dev or main | check | rule set: no force-push | GitHub refuses it. Whether a feature branch is shared stays judgment. |
 | No --no-verify | judgment | none | Hooks run on the agent's machine, out of a check's sight; the checks run again on the pull request anyway. |
 | Act on GitHub as the agents' app, never as the owner | judgment | none | The owner opens pull requests too; a check can't tell an agent using the owner's sign-in from the owner. |

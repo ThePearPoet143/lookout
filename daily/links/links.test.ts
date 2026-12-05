@@ -49,8 +49,8 @@ test('a planted broken link shows up, by file and line', async () => {
   const web = fakeWeb(['https://site.example/live']);
   const result = await checkLinks(root, web.fetch);
   assert.deepEqual(result.problems, [
-    'README.md:2: docs/gone.md: no such file',
     'checks/a.ts:1: https://site.example/dead: HTTP 404',
+    'README.md:2: docs/gone.md: no such file',
   ]);
   assert.equal(result.read, 5);
 });

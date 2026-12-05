@@ -1,0 +1,5 @@
+name: issue-audit
+description: 'Checks every open issue in the connected tracker against the issue rules; skipped when no tracker is connected.'
+runs:
+  using: node24
+  main: index.ts

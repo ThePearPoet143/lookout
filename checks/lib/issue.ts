@@ -40,3 +40,11 @@ export async function pullRequestIssue(
   await records.put(record);
   return record;
 }
+
+// An open issue as the daily audit reads it.
+export type TrackedIssue = { id: string; key: string; title: string; description: string };
+
+// A connected tracker lists a team's open issues, by the team's tracker ID.
+export interface OpenIssues {
+  openIssues(teamId: string): Promise<TrackedIssue[]>;
+}

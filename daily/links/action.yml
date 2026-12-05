@@ -1,0 +1,5 @@
+name: links
+description: "Checks that every link in lookout's Markdown and source-link comments loads."
+runs:
+  using: node24
+  main: index.ts

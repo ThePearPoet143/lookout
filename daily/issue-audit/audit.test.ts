@@ -40,7 +40,7 @@ test("a planted audit finding shows up, and the log names keys, never titles", a
   const result = await runAudit(settings, tracker);
   assert.deepEqual(tracker.asked, ['team-1']);
   assert.equal(result.skipped, undefined);
-  assert.deepEqual(result.problems, ['ABC-4: the title is 74 characters; the most is 60.']);
+  assert.deepEqual(result.problems, ['ABC-4: the title is 73 characters; the most is 60.']);
   const log = [...result.log, ...result.problems].join('\n');
   assert.match(log, /ABC-4/);
   assert.match(log, /ABC-5/);

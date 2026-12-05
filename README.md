@@ -40,6 +40,15 @@ Rule sets and releases:
 - `.github/workflows/release.yml` tags a commit `vX.Y.Z` and writes the notes GitHub generates. It is a dry run by
   default, showing the tag and notes; a real release runs from main only. Run it by hand, or call it from another repo.
 
+Daily jobs, in `.github/workflows/daily.yml`, run each day and by hand; a failed run is a finding:
+
+- `daily/links/` checks every link in lookout's Markdown files and in comments that are only a link: a relative link
+  must name a file that exists, and a web link must load.
+- `daily/issue-audit/` reads the open issues of the tracker connected to lookout and checks each has a title of at most
+  60 characters, a body of at most 80 words outside its agent notes, and a "Done when:" line. Its log names issues by
+  key, never by title. The tracker's credentials live in lookout's settings, held by lookout's app, never in the repo
+  or its secrets; until the app connects one, the audit is skipped and its log says so.
+
 The checks themselves need no packages: `node --test` runs their tests on Node 22.18 or newer.
 
 ## The page
