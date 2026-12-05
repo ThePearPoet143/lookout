@@ -1,5 +1,5 @@
 name: pr-title
-description: 'The pull request title reads "type(scope): what changed (KEY-12)", at most pr-title.maxLength characters (72 by default), KEY from settings.json.'
+description: 'The pull request title reads "type(scope): what changed", at most pr-title.maxLength characters (72 by default). GitHub''s Revert button title, Revert "…", passes as it is.'
 inputs:
   repo-settings:
     description: 'Path to the calling repo''s settings file, checked out from the base branch. Missing means the default limits.'

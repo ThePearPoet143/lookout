@@ -6,9 +6,10 @@ Checks for pull requests, shared by every repo through one core workflow.
   repos. Each is kept by its GitHub or tracker ID; logins, names and keys are labels. Checks read it, and a test fails if
   code names one of these values directly. Change the issue key there and the checks expect the new key.
 - `checks/lib/issue.ts` looks up a pull request's issue once, through any tracker, and keeps it by the pull request's ID.
+  It reads the key from the description's `Fixes KEY-N` first line, or else from the branch name.
 - `.github/lookout.json` in a calling repo sets its text limits, read from the pull request's base branch so a pull
-  request can't loosen its own: `{ "pr-title": { "maxLength": 72 }, "pr-body": { "maxWords": 120 } }`. Without the
-  file, these defaults apply.
+  request can't loosen its own: `{ "pr-title": { "maxLength": 72 }, "pr-body": { "maxWords": 80 } }`. `maxWords`
+  limits the description's opening paragraph. Without the file, these defaults apply.
 - `checks/names.ts` is the one list of check names. Rule sets require these names.
 - `checks/<name>/` holds each check: a node24 action run from `index.ts`, its rule, and the rule's tests.
 - `checks/report/` keeps one comment on each pull request: every check in `names.ts`, its result and, for a failure,
