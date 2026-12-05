@@ -1,15 +1,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { PullRequest } from '@lookout/shared-types';
+import type { CheckState, Field, PullRequestView } from '@lookout/shared-types';
 import { renderPullRequests } from './render.ts';
 
-const pr = (number: number, title: string, checks: PullRequest['checks']): PullRequest => ({
-  githubId: 1000 + number,
-  repo: { githubId: 1004, name: 'ThePearPoet143/ci-sandbox' },
-  number,
-  title,
-  url: `https://github.com/ThePearPoet143/ci-sandbox/pull/${number}`,
-  checks,
+// The fixtures are views the server would send: every value known, from a saved record.
+const known = <T>(value: T, field: string): Field<T> => ({
+  known: true,
+  value,
+  source: { kind: 'saved-record', file: 'test.json', field },
+});
+
+const pr = (
+  number: number,
+  title: string,
+  checks: { name: string; state: CheckState }[],
+): PullRequestView => ({
+  githubId: known(1000 + number, 'githubId'),
+  repo: { githubId: known(1004, 'repo.githubId'), name: known('ThePearPoet143/ci-sandbox', 'repo.name') },
+  number: known(number, 'number'),
+  title: known(title, 'title'),
+  url: known(`https://github.com/ThePearPoet143/ci-sandbox/pull/${number}`, 'url'),
+  checks: known(
+    checks.map((c, i) => ({ name: known(c.name, `checks[${i}].name`), state: known(c.state, `checks[${i}].state`) })),
+    'checks',
+  ),
 });
 
 test('lists each pull request, linked, with each of its checks', () => {
@@ -48,7 +62,26 @@ test('escapes markup in a check name', () => {
 
 test('a quote in a pull request URL stays inside href', () => {
   const html = renderPullRequests([
-    { ...pr(5, 'fix: five (FAB-5)', []), url: 'https://example.com/" onmouseover="alert(1)' },
+    { ...pr(5, 'fix: five (FAB-5)', []), url: known('https://example.com/" onmouseover="alert(1)', 'url') },
   ]);
   assert.ok(html.includes('<a href="https://example.com/&quot; onmouseover=&quot;alert(1)">'), html);
+});
+
+test('a missing value is muted, with a ? button whose name is the reason', () => {
+  const html = renderPullRequests([
+    {
+      ...pr(6, 'fix: six (FAB-6)', [{ name: 'pr-title', state: 'passed' }]),
+      title: { known: false, gap: 'unknown', reason: 'Nothing records <b>it</b>: x.json leaves it out.' },
+    },
+  ]);
+  assert.ok(
+    html.includes(
+      '<span class="gap">unknown' +
+        '<button type="button" class="why" aria-expanded="false">' +
+        '<span aria-hidden="true">?</span>' +
+        '<span class="reason">Nothing records &lt;b&gt;it&lt;/b&gt;: x.json leaves it out.</span>' +
+        '</button></span>',
+    ),
+    html,
+  );
 });
