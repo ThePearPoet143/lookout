@@ -1,0 +1,9 @@
+name: review
+description: 'Sets the review:ai commit status on the pull request''s head from the newest AI review comment by the owner or the agents.'
+inputs:
+  token:
+    description: 'A token that reads the pull request and its comments and writes commit statuses.'
+    required: true
+runs:
+  using: node24
+  main: index.ts
