@@ -26,3 +26,15 @@ test('screens cannot import the server by relative path', async () => {
   ]);
 });
 
+
+test('screens cannot import the server dynamically', async () => {
+  for (const source of [
+    "'@lookout/server'",
+    "'@lookout/server/src/app.ts'",
+    "'../../server/src/app.ts'",
+    "'../../../packages/server/src/records.ts'",
+    '`../../server/src/app.ts`',
+  ]) {
+    assert.deepEqual(await lint(`const m = await import(${source});`, SCREEN), ['no-restricted-syntax'], source);
+  }
+});
