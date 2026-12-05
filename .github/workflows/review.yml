@@ -1,0 +1,38 @@
+# The review:ai status, for other repos to call; README.md shows how.
+#
+# Sets the review:ai commit status on the pull request's head from the newest
+# AI review comment by the owner or the agents (by GitHub ID in settings.json).
+# It is a commit status, not a job's check, because a run from a comment is on
+# the default branch, so a job's own check would land there and not on the pull
+# request. The caller runs it on pull request pushes and on comments.
+name: review
+
+on: workflow_call
+
+permissions:
+  contents: read
+
+jobs:
+  review-ai:
+    name: review:ai
+    # A comment on an issue that isn't a pull request needs no status.
+    if: ${{ github.event_name != 'issue_comment' || github.event.issue.pull_request }}
+    # One run at a time per pull request, so the newest state sets the status last.
+    concurrency:
+      group: review-ai-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    steps:
+      # Only lookout's own code runs here, never the pull request's.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .lookout
+          persist-credentials: false
+      - uses: ./.lookout/checks/review
+        with:
+          token: ${{ github.token }}
