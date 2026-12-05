@@ -22,7 +22,7 @@ requests with one approval.
 | No --no-verify | judgment | none | Hooks run on the agent's machine, out of a check's sight; the checks run again on the pull request anyway. |
 | Act on GitHub as the agents' app, never as the owner | judgment | none | The owner opens pull requests too; a check can't tell an agent using the owner's sign-in from the owner. |
 | Ask before anything hard to undo or outside the repo | judgment | none | What is hard to undo depends on the case. |
-| The failing test is its own commit, pushed before the code | check | FAB-39 | Which files each commit touches, and in what order, is in the pull request's history. |
+| The failing test is its own commit, pushed before the code | check | `test-first` | Which files each commit touches, and in what order, is in the pull request's history. When a pull request changes tests and code, a commit with only test files comes first; docs-only pull requests are exempt. Test files are known by name or folder. |
 | Keep tests to the issue's "Done when" | judgment | none | Whether a test serves "Done when" takes reading both. |
 | Never skip, delete or loosen a test without saying so | check | FAB-40 | Deleted test files and added skip or todo marks are in the diff. Loosening a test stays judgment. |
 | Never paste a secret into a file | check | FAB-8 | The secret scan reads the files a pull request adds. Chats and command lines stay judgment. |

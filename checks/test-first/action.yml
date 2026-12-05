@@ -1,0 +1,9 @@
+name: test-first
+description: 'When a pull request changes both tests and code, a commit changing only test files comes before the first commit changing code. Docs-only pull requests are exempt; merge commits are skipped.'
+inputs:
+  path:
+    description: 'A full clone of the calling repo at the pull request''s head, with its branches.'
+    required: false
+runs:
+  using: node24
+  main: index.ts
