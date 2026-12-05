@@ -89,6 +89,30 @@ jobs:
         with:
           path: .scanned
 
+  branch:
+    name: branch
+    runs-on: ubuntu-latest
+    outputs:
+      first-line: ${{ steps.check.outputs.first-line }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .lookout
+          persist-credentials: false
+      # The pull request's head with all history and branches, so its commits and the base branch are there.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          path: .branch
+          persist-credentials: false
+      - id: check
+        uses: ./.lookout/checks/branch
+        with:
+          path: .branch
+
   test-changes:
     name: test-changes
     runs-on: ubuntu-latest
@@ -116,7 +140,7 @@ jobs:
   # Lists every check in checks/names.ts; needs names each check job.
   report:
     name: report
-    needs: [pr-title, pr-body, secret-scan, test-changes]
+    needs: [pr-title, pr-body, secret-scan, branch, test-changes]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
