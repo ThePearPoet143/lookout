@@ -48,6 +48,10 @@ The checks themselves need no packages: `node --test` runs their tests on Node 2
 lookout is also a pnpm workspace of three packages:
 
 - `packages/shared-types`: the shapes of a pull request and its checks.
+- Every field the server sends is a value with its source (the saved record and the field in it), or a gap:
+  `unknown` when nothing records it, `not yet` when it will be recorded, `none` when it is recorded as zero.
+  Nothing is filled in by guessing. The page mutes a gap and gives it a small ? whose reason shows on hover,
+  keyboard focus or tap.
 - `packages/server`: serves the saved records in `packages/server/records/` at `/api/pull-requests`.
 - `packages/screens`: the page in the browser. It gets its data only through the server's API; the lint
   fails any import from the server into the screens, so nothing the server holds reaches the browser.

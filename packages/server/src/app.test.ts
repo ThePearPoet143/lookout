@@ -1,17 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
-import type { PullRequest } from '@lookout/shared-types';
+import type { Field, PullRequestView } from '@lookout/shared-types';
 import { createApp } from './app.ts';
 
-const prs: PullRequest[] = [
+const known = <T>(value: T, field: string): Field<T> => ({
+  known: true,
+  value,
+  source: { kind: 'saved-record', file: 'ci-sandbox-7.json', field },
+});
+
+const prs: PullRequestView[] = [
   {
-    githubId: 7007,
-    repo: { githubId: 1004, name: 'ThePearPoet143/ci-sandbox' },
-    number: 7,
-    title: 'feat: a thing (FAB-7)',
-    url: 'https://github.com/ThePearPoet143/ci-sandbox/pull/7',
-    checks: [{ name: 'pr-title', state: 'passed' }],
+    githubId: known(7007, 'githubId'),
+    repo: { githubId: known(1004, 'repo.githubId'), name: known('ThePearPoet143/ci-sandbox', 'repo.name') },
+    number: known(7, 'number'),
+    title: known('feat: a thing (FAB-7)', 'title'),
+    url: known('https://github.com/ThePearPoet143/ci-sandbox/pull/7', 'url'),
+    checks: known([{ name: known('pr-title', 'checks[0].name'), state: known('passed' as const, 'checks[0].state') }], 'checks'),
   },
 ];
 
