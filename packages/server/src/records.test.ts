@@ -31,3 +31,26 @@ test("each saved record keeps GitHub's numeric IDs for the pull request and its 
     );
   }
 });
+
+// ci-sandbox's "ci" rule set on dev requires these, in this order.
+const REQUIRED = ['core / text', 'core / size', 'core / branch', 'tests', 'review', 'core / secrets'];
+
+test('ci-sandbox #16–#19 are saved with their checks, required ones marked', () => {
+  const prs = readRecords(new URL('../records/', import.meta.url));
+  for (const number of [16, 17, 18, 19]) {
+    const pr = prs.find((p) => p.number === number);
+    assert.ok(pr, `#${number} is saved`);
+    const required = pr.checks.filter((c) => c.required).map((c) => c.name);
+    assert.deepEqual(required.toSorted(), REQUIRED.toSorted(), `#${number}'s required checks`);
+  }
+});
+
+test("#19's failed text check keeps its first line", () => {
+  const pr = readRecords(new URL('../records/', import.meta.url)).find((p) => p.number === 19);
+  const text = pr?.checks.find((c) => c.name === 'core / text');
+  assert.equal(text?.state, 'failed');
+  assert.equal(
+    text?.firstLine,
+    "Text check: Last line: 🤖, the model and its version, then the tool, e.g. '🤖 Claude Opus 5.5 · Claude Code'",
+  );
+});
