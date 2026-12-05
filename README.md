@@ -49,6 +49,10 @@ lookout is also a pnpm workspace of three packages:
 
 - `packages/shared-types`: the shapes of a pull request and its checks.
 - `packages/server`: serves the saved records in `packages/server/records/` at `/api/pull-requests`.
+  Each comes with the agent session that opened it, read at start-up from the tool's session files on this machine,
+  one reader per tool in `packages/server/src/sessions/`. Claude Code's are under `~/.claude/projects/` (or
+  `$CLAUDE_CONFIG_DIR/projects/`); a session matches when its `gh pr create` printed the pull request's URL. Secrets
+  are hidden before anything leaves the reader. A pull request with no match shows unknown, and why.
 - `packages/screens`: the page in the browser. It gets its data only through the server's API; the lint
   fails any import from the server into the screens, so nothing the server holds reaches the browser.
 

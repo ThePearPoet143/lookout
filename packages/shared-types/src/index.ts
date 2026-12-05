@@ -21,4 +21,27 @@ export type PullRequest = {
   title: string;
   url: string;
   checks: Check[];
+  // Added by the server at runtime from the agent tool's session files; never saved in a record.
+  session?: AgentSession;
 };
+
+// One step of an agent's conversation: a message, or a tool call with what it
+// was given and what it gave back. Secrets are already hidden.
+export type ConversationEntry =
+  | { kind: 'message'; role: 'user' | 'assistant'; text: string }
+  | { kind: 'tool'; name: string; input: string; output: string };
+
+// The agent session that opened a pull request, or why it isn't known.
+export type AgentSession =
+  | {
+      known: true;
+      tool: string;
+      version: string;
+      model: string;
+      startedIn: string;
+      branch: string;
+      startedAt: string;
+      machine: string;
+      conversation: ConversationEntry[];
+    }
+  | { known: false; reason: string };
