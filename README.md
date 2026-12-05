@@ -29,6 +29,35 @@ jobs:
     uses: ThePearPoet143/lookout/.github/workflows/core.yml@dev
 ```
 
+The AI review status:
+
+- An AI review is a pull request comment that starts with `<!-- review:ai -->`, holds a table with the columns
+  Finding, Verdict and Evidence, and ends with a line naming the model. Each verdict is `Fixed in <commit>` (a commit
+  on the pull request), `By design`, `Noted`, `Not needed yet` or `Wrong`. Only comments by the owner or the agents in
+  `settings.json` count, by GitHub ID.
+- `.github/workflows/review.yml` sets the commit status `review:ai` on the pull request's head from the newest such
+  comment: success when every finding has a verdict and every "Fixed in" commit is on the pull request; failure,
+  naming the finding or commit, when not; pending when there is no review, or it is older than the head commit.
+- It is a commit status set by a job, not a check job in `names.ts`: a run from a comment is on the default branch,
+  so a job's own check would land there, not on the pull request. It needs no report row; the status shows on its own.
+- A caller adds a second workflow that runs on pushes and on comments. GitHub starts comment runs only from the
+  default branch's copy of this file, so it takes effect once it is merged there:
+
+```yaml
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+  issue_comment:
+    types: [created, edited]
+jobs:
+  review:
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    uses: ThePearPoet143/lookout/.github/workflows/review.yml@dev
+```
+
 Rule sets and releases:
 
 - `rulesets/rulesets.ts` holds the rule sets for dev and main: changes only through pull requests, one approval, no
