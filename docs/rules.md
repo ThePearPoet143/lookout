@@ -16,9 +16,9 @@ requests with one approval.
 | At most 3 workers at once per orchestrator | judgment | none | Workers run on the agents' machines; a check sees pull requests, not the workers behind them. |
 | A discovered issue goes to Backlog and waits for the owner; the orchestrator never starts it | judgment | none | Whether an issue was in the plan or found along the way takes knowing the plan. |
 | The owner approves pull requests and anything outside the repos | check | rule set: one approval on main and dev | GitHub lets no one approve their own pull request. Approval outside the repos stays judgment. |
-| Commit subjects start with the issue key, at most 72 characters | check | FAB-7 | Commit messages are in the pull request's history. |
+| Commit subjects start with the issue key, at most 72 characters | check | `branch` | Commit messages are in the pull request's history. Every commit names the branch name's key; a merge commit whose other parents are all on the base branch is skipped. |
 | Commits end with a Co-Authored-By trailer | check | FAB-38 | FAB-7 covers subjects only. A pull request opened by an agent identity in `settings.json` can require the trailer on each commit. |
-| Pull requests go into dev | check | FAB-7 | The base branch is a field of the pull request. |
+| Pull requests go into dev | check | `branch` | The base branch is a field of the pull request. Only a release, dev into main, may target main. |
 | Auto-merge is on | judgment | none | Agents turn it on after the pull request opens, and the owner may turn it off on purpose; a check would fail every new pull request and every deliberate hold. |
 | Merge into main only a pull request the owner names | check | rule set: one approval on main and dev | GitHub lets no one approve their own pull request, so the owner's approval is the gate. Which pull request the owner named stays judgment. |
 | Never bypass a rule set or use gh pr merge --admin | check | rule set, and FAB-12's bypass report | The rule set refuses the merge; the daily report shows any bypass that got through. |
