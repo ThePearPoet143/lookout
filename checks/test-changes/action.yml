@@ -1,0 +1,9 @@
+name: test-changes
+description: 'A pull request that deletes a test file, adds a skip, todo or coverage-ignore mark, or changes an assertion in an existing test names each such file in "## Tests" and says why. Also reports how many test lines and code lines it changes.'
+inputs:
+  path:
+    description: "The checkout of the pull request's repo, with its full history."
+    default: .
+runs:
+  using: node24
+  main: index.ts

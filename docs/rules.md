@@ -24,7 +24,7 @@ requests with one approval.
 | Ask before anything hard to undo or outside the repo | judgment | none | What is hard to undo depends on the case. |
 | The failing test is its own commit, pushed before the code | check | FAB-39 | Which files each commit touches, and in what order, is in the pull request's history. |
 | Keep tests to the issue's "Done when" | judgment | none | Whether a test serves "Done when" takes reading both. |
-| Never skip, delete or loosen a test without saying so | check | FAB-40 | Deleted test files and added skip or todo marks are in the diff. Loosening a test stays judgment. |
+| Never skip, delete or loosen a test without saying so | check | `test-changes` | Deleted test files, added skip, todo or coverage-ignore marks, and changed assertion lines in existing tests are in the diff; each needs a line in "## Tests" naming the file and saying why. Whether that reason is good, and loosening a test in other ways, stays judgment. |
 | Never paste a secret into a file | check | FAB-8 | The secret scan reads the files a pull request adds. Chats and command lines stay judgment. |
 | No tracker token as a repo secret | check | FAB-41 | GitHub's API "Lists all secrets available in a repository without revealing their encrypted values", so secret names can be checked. |
 | Title reads type(scope): what changed for the reader, at most 72 characters | check | `pr-title` | The title is text with a fixed shape. A calling repo can set its own limit in `.github/lookout.json`, read at the base commit. GitHub's Revert button title passes as it is. |
