@@ -73,7 +73,7 @@ test('the scan finds an org value named in code', () => {
 
 test('no code names an org value; it reads them from settings.json', () => {
   const settings = loadSettings();
-  const files = ['package.json', ...['checks', 'rulesets', 'release', '.github'].flatMap((dir) =>
+  const files = ['package.json', ...['checks', 'daily', 'rulesets', 'release', '.github'].flatMap((dir) =>
     readdirSync(new URL(dir, root), { recursive: true, encoding: 'utf8' })
       .filter((f) => /\.(ts|ya?ml|json)$/.test(f))
       .map((f) => `${dir}/${f}`))];

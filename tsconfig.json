@@ -12,6 +12,6 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["checks", "packages", "release", "rulesets", "eslint.config.test.ts"],
+  "include": ["checks", "daily", "packages", "release", "rulesets", "eslint.config.test.ts"],
   "exclude": ["**/node_modules", "**/dist"]
 }
