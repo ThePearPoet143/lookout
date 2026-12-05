@@ -17,22 +17,32 @@ export interface IssueRecords {
   put(record: IssueRecord): Promise<void>;
 }
 
-// The issue key a title ends with, like "(ABC-12)", for the settings' key.
-export function issueKeyIn(title: string, settings: Settings): string | undefined {
+// The key on a description's "Fixes ABC-N" first line, for the settings' key.
+// N is a number from 1, so the template's unfilled "Fixes ABC-0" names no issue.
+export function fixesKey(body: string | null, settings: Settings): string | undefined {
   const key = settings.tracker.team.key;
-  return title.match(new RegExp(`\\((${key}-\\d+)\\)$`))?.[1];
+  const first = (body ?? '').replace(/\r\n/g, '\n').trimStart().split('\n')[0].trim();
+  return first.match(new RegExp(`^Fixes (${key}-[1-9]\\d*)$`))?.[1];
+}
+
+// The pull request's issue key: the "Fixes" line, or else the branch name, like
+// "someone/abc-45-a-thing".
+export function issueKeyOf(pr: { body: string | null; branch: string }, settings: Settings): string | undefined {
+  const key = settings.tracker.team.key;
+  const fromBranch = pr.branch.match(new RegExp(`(?:^|/)${key}-(\\d+)(?=$|[-/])`, 'i'));
+  return fixesKey(pr.body, settings) ?? (fromBranch ? `${key}-${fromBranch[1]}` : undefined);
 }
 
 // The kept record if there is one; otherwise asks the tracker once and keeps the answer.
 export async function pullRequestIssue(
-  pr: { id: number; title: string },
+  pr: { id: number; body: string | null; branch: string },
   settings: Settings,
   tracker: IssueTracker,
   records: IssueRecords,
 ): Promise<IssueRecord | undefined> {
   const kept = await records.get(pr.id);
   if (kept) return kept;
-  const key = issueKeyIn(pr.title, settings);
+  const key = issueKeyOf(pr, settings);
   if (!key) return undefined;
   const found = await tracker.findIssue(key);
   if (!found) return undefined;

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { fakeSettings } from './fixture.ts';
 import { issueLink, loadSettings, parseSettings, SETTINGS_URL, type Settings } from './settings.ts';
-import { checkTitle } from '../pr-title/rule.ts';
+import { checkBody } from '../pr-body/rule.ts';
 
 const root = new URL('../../', import.meta.url);
 
@@ -40,8 +40,9 @@ test('a changed issue key in the settings file changes what checks expect', () =
   const file = join(mkdtempSync(join(tmpdir(), 'lookout-')), 'settings.json');
   writeFileSync(file, JSON.stringify(real));
   const changed = loadSettings(pathToFileURL(file));
-  assert.deepEqual(checkTitle('fix: a thing (ZZZ-1)', changed), []);
-  assert.equal(checkTitle(`fix: a thing (${loadSettings().tracker.team.key}-1)`, changed).length, 1);
+  const fixes = (key: string) => checkBody(`Fixes ${key}-1`, changed).filter((p) => p.includes('"Fixes'));
+  assert.deepEqual(fixes('ZZZ'), []);
+  assert.equal(fixes(loadSettings().tracker.team.key).length, 1);
 });
 
 // Every org value in the settings: IDs, logins, names, keys, the tracker and its link.
