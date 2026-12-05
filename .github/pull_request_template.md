@@ -16,12 +16,11 @@ Fixes FAB-0
 
 - <!-- What this leaves out, or didn't check. -->
 
-## Who did the work
-
-- Written by <model>, in <tool>
-- Checked by <who>
-
 <details><summary>Sources</summary>
 
 <!-- Quotes from the docs, fetched now, and extra run links. -->
 </details>
+
+---
+- Written by <model>, in <tool>
+- Checked by <who>

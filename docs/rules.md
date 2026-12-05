@@ -29,7 +29,7 @@ requests with one approval.
 | No tracker token as a repo secret | check | FAB-41 | GitHub's API "Lists all secrets available in a repository without revealing their encrypted values", so secret names can be checked. |
 | Title reads type(scope): what changed for the reader, at most 72 characters | check | `pr-title` | The title is text with a fixed shape. A calling repo can set its own limit in `.github/lookout.json`, read at the base commit. GitHub's Revert button title passes as it is. |
 | Description starts "Fixes KEY-N", then an opening of at most 80 words | check | `pr-body` | Two pieces of text with fixed shapes. A calling repo can set its own word limit in `.github/lookout.json`, read at the base commit. |
-| Description has Proof, Tests, Not in this change and Who did the work, with who wrote it and who checked it | check | `pr-body` | Headings and two lines with fixed shapes. |
+| Description has Proof, Tests and Not in this change, and ends with a "---" line, then who wrote it and who checked it | check | `pr-body` | Headings, a separator line and two lines with fixed shapes. |
 | A revert names the pull request it undoes, and is exempt from the shape | check | `pr-body` | The title says it is a revert; "Reverts #N" or "Reverts owner/repo#N" for the pull request's own repo is one line. |
 | A fix's Tests name its failing test's commit and run | check | FAB-42 | The title's type says it is a fix; the Tests section is text. |
 | No other credit line, no "Generated with", no session links | check | FAB-43 | Those lines have known shapes. |

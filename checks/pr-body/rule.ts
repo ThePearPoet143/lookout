@@ -3,7 +3,9 @@ import { DEFAULT_LIMITS, type Limits } from '../lib/repo-settings.ts';
 import type { Settings } from '../lib/settings.ts';
 import { REVERT_BUTTON_TITLE } from '../pr-title/rule.ts';
 
-const SECTIONS = ['Proof', 'Tests', 'Not in this change', 'Who did the work'];
+const SECTIONS = ['Proof', 'Tests', 'Not in this change'];
+const OLD_CREDIT_HEADING = 'Who did the work';
+const ENDING = '"- Written by <model>, in <tool>" and "- Checked by <who>"';
 // A revert's title starts "revert:" or "revert(scope):", or is GitHub's Revert
 // button title, `Revert "<original title>"`.
 const REVERT_TITLE = /^revert(\([a-z0-9-]+\))?!?:/;
@@ -12,8 +14,8 @@ const REVERT_TITLE = /^revert(\([a-z0-9-]+\))?!?:/;
 //   Fixes KEY-N
 //   Related: … (optional)
 //   an opening paragraph of at most maxWords words
-//   ## Proof, ## Tests, ## Not in this change, ## Who did the work, with
-//   "- Written by <model>, in <tool>" and "- Checked by <who>".
+//   ## Proof, ## Tests, ## Not in this change, an optional Sources <details>,
+//   then a "---" line, then "- Written by <model>, in <tool>" and "- Checked by <who>".
 // A revert is exempt from all that, but names the pull request it undoes:
 // "Reverts #110", or "Reverts owner/repo#110" for the pull request's own repo,
 // as GitHub's Revert button writes it.
@@ -47,15 +49,23 @@ export function checkBody(
   for (const name of SECTIONS) {
     if (!headings.some((h) => h.name === name)) problems.push(`The description needs a "## ${name}" section.`);
   }
-  const who = headings.findIndex((h) => h.name === 'Who did the work');
-  if (who >= 0) {
-    const section = text.slice(headings[who].end, headings[who + 1]?.at ?? text.length);
-    if (!/^\s*[-*] Written by \S.*, in \S.*$/m.test(section)) {
-      problems.push('"## Who did the work" needs a "- Written by <model>, in <tool>" line.');
-    }
-    if (!/^\s*[-*] Checked by \S.*$/m.test(section)) {
-      problems.push('"## Who did the work" needs a "- Checked by <who>" line.');
-    }
+  if (headings.some((h) => h.name === OLD_CREDIT_HEADING)) {
+    problems.push(`"## ${OLD_CREDIT_HEADING}" is no longer used: end the description with a "---" line, then ${ENDING}.`);
+    return problems;
+  }
+  // The credit lines follow the last "---" line.
+  const separators = [...text.matchAll(/^---[ \t]*$/gm)];
+  const last = separators.at(-1);
+  if (!last) {
+    problems.push(`The description must end with a "---" line, then ${ENDING}.`);
+    return problems;
+  }
+  const ending = text.slice(last.index + last[0].length);
+  if (!/^\s*[-*] Written by \S.*, in \S.*$/m.test(ending)) {
+    problems.push('After the closing "---" line, the description needs a "- Written by <model>, in <tool>" line.');
+  }
+  if (!/^\s*[-*] Checked by \S.*$/m.test(ending)) {
+    problems.push('After the closing "---" line, the description needs a "- Checked by <who>" line.');
   }
   return problems;
 }

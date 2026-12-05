@@ -35,10 +35,10 @@ Fill in [the template](.github/pull_request_template.md). Lead with what changed
 
 - The title reads `type(scope): what changed for the reader`, at most 72 characters, with no issue key.
 - The description's first line is `Fixes FAB-N`, with N the issue's number; a `Related: FAB-N` line may follow.
-  Then an opening paragraph of at most 80 words: what was wrong, and what happens now. Then `## Proof`, `## Tests`,
-  `## Not in this change` and `## Who did the work`, with the lines `- Written by <model>, in <tool>` and
-  `- Checked by <who>`. Doc quotes and extra run links go in a collapsed `<details><summary>Sources</summary>` at the
-  end.
+  Then an opening paragraph of at most 80 words: what was wrong, and what happens now. Then `## Proof`, `## Tests` and
+  `## Not in this change`. Doc quotes and extra run links may follow in a collapsed
+  `<details><summary>Sources</summary>`. The description ends with a `---` line, then `- Written by <model>, in <tool>`
+  and `- Checked by <who>`, with no heading.
 - Tests name the failing test's commit and its run, and any test changed or removed, with why.
 - A revert is exempt from `Fixes`, the opening and the sections, but must name the pull request it undoes:
   `Reverts #110`, or `Reverts owner/repo#110` for this repo. GitHub's Revert button pull request (title
