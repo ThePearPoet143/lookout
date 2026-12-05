@@ -7,6 +7,11 @@ For every agent tool working in lookout. Checks hold the mechanical rules and sa
 ## Work
 
 - One issue, one branch, one pull request. Start only an issue that's out of Backlog.
+- An approved project plan is the owner's approval. Each project's orchestrator moves the plan's issues out of
+  Backlog in order and starts one worker per issue, at most 3 at once.
+- An issue an agent discovers goes to Backlog, shaped as below, and waits for the owner. The orchestrator never
+  starts it.
+- The owner approves pull requests and anything outside the repos.
 - Commits start with the issue key (`FAB-N: …`), have a subject of at most 72 characters, and end with your
   `Co-Authored-By:` trailer.
 - Pull requests go into `dev`, with auto-merge on. Merge into `main` only a pull request the owner names

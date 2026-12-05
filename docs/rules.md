@@ -12,6 +12,10 @@ requests with one approval.
 | --- | --- | --- | --- |
 | One issue, one branch, one pull request | check | FAB-36 | Open pull requests and their titles' keys are on GitHub; a second open one with the same key is plain to see. |
 | Start only an issue that's out of Backlog | check | FAB-37 | `checks/lib/issue.ts` already finds the issue; its state is one more field. It needs the live lookup through lookout's app, not a token in the repo. |
+| An approved project plan is the owner's approval; the orchestrator moves its issues out of Backlog in order | judgment | none | Whether a plan is approved, and its order, live in the tracker's project; a check can't read them until lookout's app does the live lookup. |
+| At most 3 workers at once per orchestrator | judgment | none | Workers run on the agents' machines; a check sees pull requests, not the workers behind them. |
+| A discovered issue goes to Backlog and waits for the owner; the orchestrator never starts it | judgment | none | Whether an issue was in the plan or found along the way takes knowing the plan. |
+| The owner approves pull requests and anything outside the repos | check | rule set: one approval on main and dev | GitHub lets no one approve their own pull request. Approval outside the repos stays judgment. |
 | Commit subjects start with the issue key, at most 72 characters | check | FAB-7 | Commit messages are in the pull request's history. |
 | Commits end with a Co-Authored-By trailer | check | FAB-38 | FAB-7 covers subjects only. A pull request opened by an agent identity in `settings.json` can require the trailer on each commit. |
 | Pull requests go into dev | check | FAB-7 | The base branch is a field of the pull request. |
