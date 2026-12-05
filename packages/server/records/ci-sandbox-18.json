@@ -1,0 +1,15 @@
+{
+  "githubId": 5607787347,
+  "repo": { "githubId": 1463041514, "name": "ThePearPoet143/ci-sandbox" },
+  "number": 18,
+  "title": "docs(readme): a test line from an agent on Codex (HQ-64)",
+  "url": "https://github.com/ThePearPoet143/ci-sandbox/pull/18",
+  "checks": [
+    { "name": "core / post review status", "state": "passed" },
+    { "name": "core / size", "state": "passed" },
+    { "name": "core / secrets", "state": "passed" },
+    { "name": "core / branch", "state": "passed" },
+    { "name": "core / text", "state": "passed" },
+    { "name": "tests", "state": "passed" }
+  ]
+}
