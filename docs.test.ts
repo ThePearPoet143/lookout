@@ -12,8 +12,22 @@ test("CLAUDE.md imports AGENTS.md, so Claude Code loads the same rules", () => {
   assert.equal(lines[0], '@AGENTS.md');
 });
 
-test('the pull request template passes pr-body as it stands', () => {
-  assert.deepEqual(checkBody(read('.github/pull_request_template.md')), []);
+test('the pull request template, left unfilled, fails only for its "Fixes" line', () => {
+  const key = loadSettings().tracker.team.key;
+  assert.deepEqual(checkBody(read('.github/pull_request_template.md'), loadSettings()), [
+    `The description's first line must be "Fixes ${key}-N", with N the number of the issue it fixes.`,
+  ]);
+});
+
+// Linear links, and on merge may close, any issue named after Fixes, Closes or
+// Resolves, so examples use a number that is no issue's, like KEY-N.
+test('the rules and the template give no real issue key as an example', () => {
+  const key = loadSettings().tracker.team.key;
+  const realKey = new RegExp(`\\b${key}-[1-9]\\d*\\b`);
+  const template = read('.github/pull_request_template.md').split('\n').slice(1).join('\n');
+  assert.doesNotMatch(template, realKey);
+  const examples = read('AGENTS.md').match(/`[^`]*`/g) ?? [];
+  for (const example of examples) assert.doesNotMatch(example, realKey, example);
 });
 
 // The rows of the table in docs/rules.md: rule, kind, enforced by, why.

@@ -6,7 +6,6 @@ import { join } from 'node:path';
 import { DEFAULT_LIMITS, DEFAULT_SIZE, loadRepoSettings, loadSizeSettings, REPO_SETTINGS_PATH } from './repo-settings.ts';
 import { checkTitle } from '../pr-title/rule.ts';
 import { checkBody } from '../pr-body/rule.ts';
-import { fakeSettings } from './fixture.ts';
 
 const root = new URL('../../', import.meta.url);
 
@@ -21,9 +20,9 @@ test("the repo's settings file sets the text limits; without one the defaults ap
   const limits = loadRepoSettings(file('{ "pr-title": { "maxLength": 80 }, "pr-body": { "maxWords": 150 } }'));
   assert.deepEqual(limits, { 'pr-title': { maxLength: 80 }, 'pr-body': { maxWords: 150 } });
 
-  const title = `feat: ${'x'.repeat(65)} (ABC-12)`;
-  assert.equal(checkTitle(title, fakeSettings('ABC')).length, 1);
-  assert.deepEqual(checkTitle(title, fakeSettings('ABC'), limits['pr-title']), []);
+  const title = `feat: ${'x'.repeat(74)}`;
+  assert.equal(checkTitle(title).length, 1);
+  assert.deepEqual(checkTitle(title, limits['pr-title']), []);
 });
 
 test('a bad limit in the repo settings file is named', () => {
