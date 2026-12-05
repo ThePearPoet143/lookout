@@ -1,0 +1,19 @@
+{
+  "githubId": 5607650297,
+  "repo": { "githubId": 1463041514, "name": "ThePearPoet143/ci-sandbox" },
+  "number": 17,
+  "title": "docs(readme): a test line from an agent on Haiku (HQ-63)",
+  "url": "https://github.com/ThePearPoet143/ci-sandbox/pull/17",
+  "state": "closed",
+  "checks": [
+    { "name": "core / text", "state": "passed", "required": true },
+    { "name": "core / size", "state": "passed", "required": true },
+    { "name": "core / branch", "state": "passed", "required": true },
+    { "name": "tests", "state": "passed", "required": true },
+    { "name": "review", "state": "passed", "required": true },
+    { "name": "core / secrets", "state": "passed", "required": true },
+    { "name": "core / post review status", "state": "passed", "required": false }
+  ],
+  "reviews": [],
+  "merge": null
+}

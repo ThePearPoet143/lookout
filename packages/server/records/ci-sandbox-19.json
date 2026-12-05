@@ -4,8 +4,16 @@
   "number": 19,
   "title": "docs(readme): a test line from an agent in Cursor (HQ-65)",
   "url": "https://github.com/ThePearPoet143/ci-sandbox/pull/19",
+  "state": "closed",
   "checks": [
-    { "name": "pr-title", "state": "skipped" },
-    { "name": "pr-body", "state": "skipped" }
-  ]
+    { "name": "core / text", "state": "failed", "required": true, "firstLine": "Text check: Last line: 🤖, the model and its version, then the tool, e.g. '🤖 Claude Opus 5.5 · Claude Code'" },
+    { "name": "core / size", "state": "passed", "required": true },
+    { "name": "core / branch", "state": "passed", "required": true },
+    { "name": "tests", "state": "passed", "required": true },
+    { "name": "review", "state": "passed", "required": true },
+    { "name": "core / secrets", "state": "passed", "required": true },
+    { "name": "core / post review status", "state": "passed", "required": false }
+  ],
+  "reviews": [],
+  "merge": null
 }

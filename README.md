@@ -47,7 +47,8 @@ The checks themselves need no packages: `node --test` runs their tests on Node 2
 
 lookout is also a pnpm workspace of three packages:
 
-- `packages/shared-types`: the shapes of a pull request and its checks.
+- `packages/shared-types`: the shapes of a pull request, its checks (required or not, a failure's first line, why one is
+  pending), its reviews and its merge.
 - `packages/server`: serves the saved records in `packages/server/records/` at `/api/pull-requests`.
 - `packages/screens`: the page in the browser. It gets its data only through the server's API; the lint
   fails any import from the server into the screens, so nothing the server holds reaches the browser.
