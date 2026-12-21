@@ -10,12 +10,8 @@ export interface Concept {
 /** What holds a rule: a check, by its id, or judgment, with why no machine can decide it. */
 export type Holder = { check: string } | { judgment: string };
 
-export const SECTIONS = ['Work', 'Tests', 'Secrets', 'Pull requests', 'Ground and write'] as const;
-export type Section = (typeof SECTIONS)[number];
-
 export interface Rule {
   id: string;
-  section: Section;
   /** The rule as AGENTS.md says it, in Markdown. */
   text: string;
   holder: Holder;

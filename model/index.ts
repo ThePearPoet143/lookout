@@ -8,7 +8,7 @@ import type { Model } from './types.ts';
 export function buildModel(settings: Settings): Model {
   return {
     glossary: glossary(settings),
-    rules: rules(settings),
+    rules,
     checks: [prTitle(settings)],
   };
 }

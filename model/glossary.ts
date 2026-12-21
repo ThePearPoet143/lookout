@@ -53,7 +53,7 @@ export function glossary(settings: Settings): Concept[] {
     {
       prefLabel: 'owner',
       altLabel: ['admin', 'maintainer'],
-      definition: `The person named as owner in settings.json (now \`${settings.owner.login}\`). Only the owner merges into \`main\`.`,
+      definition: `The person named as owner in settings.json (now \`${settings.owner.login}\`). Only the owner merges.`,
     },
     {
       prefLabel: 'agent',
