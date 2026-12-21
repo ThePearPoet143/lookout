@@ -1,0 +1,15 @@
+{
+  "owner": { "githubId": 133386695, "login": "ThePearPoet143" },
+  "agents": [
+    { "githubId": 356472432, "appId": 5753553, "login": "pearpoet-agents[bot]" }
+  ],
+  "tracker": {
+    "name": "Linear",
+    "team": { "id": "79d67deb-b299-42de-9ddc-61446d4555c0", "key": "FAB" },
+    "issueLink": "https://linear.app/lishiyua/issue/{key}"
+  },
+  "repos": [
+    { "githubId": 1493398412, "name": "ThePearPoet143/lookout" },
+    { "githubId": 1463041514, "name": "ThePearPoet143/ci-sandbox" }
+  ]
+}
